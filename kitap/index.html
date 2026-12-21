@@ -201,7 +201,7 @@ main.sor .note{margin-top:20px}
 <script src="../config.js"></script>
 <script>
 /* Ufka Yolculuk kitap takip.
-   #s/<link-kodu> = bölge sorumlusu (şifresiz kişisel link) · #merkez = merkez (yönetim hesabıyla giriş)
+   #s/<link-kodu> = bölge sorumlusu (şifresiz kişisel link) · #merkez = merkez (yönetim hesabıyla giriş) · #m/<kod> = merkez, şifresiz yönetici linki
    Bütün hesap sunucuda (Supabase kt_* fonksiyonları): satılan = alınan − iade − elde; bakiye = satış + düzeltme − ödenen. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -228,8 +228,11 @@ function hataMetni(e){const m=String(e?.message||e);
   return m.includes('Failed to fetch')?'İnternet bağlantısı yok gibi. Tekrar dene.':m;
 }
 let tok=sessionStorage.getItem('ktTok'),yenile=localStorage.getItem('ktYen');
+// YT: şifresiz yönetici linkinin kodu (#m/<kod>). Varsa merkez çağrılarına p_t olarak eklenir, giriş gerekmez.
+let YT=null;
 async function rpc(f,body={}){
-  const git=()=>fetch(CFG.URL+'/rest/v1/rpc/'+f,{method:'POST',cache:'no-store',headers:{apikey:CFG.ANON,Authorization:'Bearer '+(f.startsWith('kt_merkez')&&tok||CFG.ANON),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(YT&&f.startsWith('kt_merkez'))body={p_t:YT,...body};
+  const git=()=>fetch(CFG.URL+'/rest/v1/rpc/'+f,{method:'POST',cache:'no-store',headers:{apikey:CFG.ANON,Authorization:'Bearer '+(f.startsWith('kt_merkez')&&!YT&&tok||CFG.ANON),'Content-Type':'application/json'},body:JSON.stringify(body)});
   let r=await git();
   if(r.status===401&&f.startsWith('kt_merkez')&&await tazeOturum())r=await git();
   const j=await r.json().catch(()=>null);
@@ -290,7 +293,8 @@ async function ciz(){
   if(dlg.open){bekleyenCiz=true;return}
   app.className='';
   if(r.startsWith('s/'))return sorumluCiz(r.slice(2));
-  if(r==='merkez')return merkezCiz();
+  if(r.startsWith('m/')){if(YT!==r.slice(2)){YT=r.slice(2);M=null}return merkezCiz()}
+  if(r==='merkez'){if(YT){YT=null;M=null}return merkezCiz()}
   app.innerHTML=`<div class="row" style="justify-content:flex-end;height:48px">${temaBtn()}</div>
   <div class="giris"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span>
   <p class="mut">Kitap takip<br>Bölge sorumlusuysan merkezin sana gönderdiği kişisel linki aç.</p></div>
@@ -377,14 +381,14 @@ async function mYukle(){M=await rpc('kt_merkez_ozet');KAT=M.kategori||[]}
 async function mIs(f,body,mesaj){M=await rpc(f,body);KAT=M.kategori||[];bekleyenCiz=true;if(mesaj)bildir(mesaj)}
 let mSek='in',mSec=0,mDet=false;
 async function merkezCiz(){
-  if(!tok&&!yenile)return girisCiz();
-  if(!M){app.innerHTML='<div class="yuk">Yükleniyor…</div>';try{await mYukle()}catch(e){if(!tok)return girisCiz();app.innerHTML=`${ust('Merkez')}<p class="err">${esc(hataMetni(e))}</p><button class="b" onclick="M=null;ciz()">Tekrar dene</button>`;return}}
-  if(!M.sezon)return app.innerHTML=`${ust('Merkez',`<button class="ikon" onclick="cikis()">Çıkış</button>`)}<p>Açık sezon yok.</p><button class="b p" onclick="yeniSezonForm()">Yeni sezon başlat</button>`;
+  if(!YT&&!tok&&!yenile)return girisCiz();
+  if(!M){app.innerHTML='<div class="yuk">Yükleniyor…</div>';try{await mYukle()}catch(e){if(!tok&&!YT)return girisCiz();app.innerHTML=`${ust('Merkez')}<p class="err">${esc(YT&&/yetkisiz/.test(e.message)?'Bu yönetici linki geçersiz ya da kapatılmış.':hataMetni(e))}</p><button class="b" onclick="M=null;ciz()">Tekrar dene</button>`;return}}
+  if(!M.sezon)return app.innerHTML=`${ust('Merkez',(YT?'':`<button class="ikon" onclick="cikis()">Çıkış</button>`))}<p>Açık sezon yok.</p><button class="b p" onclick="yeniSezonForm()">Yeni sezon başlat</button>`;
   const bek=M.hareket.filter(x=>x.durum==='bekliyor').reverse(),d=M.depo;
   const ss=M.sorumlu.filter(s=>s.aktif||say(s.hesap.el)||+s.hesap.bakiye).sort((a,b)=>(b.aktif-a.aktif)||(b.hesap.bakiye-a.hesap.bakiye));
   const top=ss.reduce((t,s)=>t+Math.max(0,+s.hesap.bakiye),0);
   app.className='genis';
-  app.innerHTML=`${ust('Merkez · '+esc(M.sezon.ad),`<button class="ikon" onclick="cikis()">Çıkış</button>`)}
+  app.innerHTML=`${ust('Merkez · '+esc(M.sezon.ad),(YT?'':`<button class="ikon" onclick="cikis()">Çıkış</button>`))}
   <div class="aks"><button class="sm p" onclick="girisForm()">+ Kitap geldi</button><button class="sm" onclick="kisiForm()">+ Sorumlu</button><button class="sm" onclick="ayarlarForm()">Ayarlar</button></div>
   <div class="ust"><div class="seg" role="tablist"><button role="tab" aria-selected="${mSek==='in'}" onclick="mSek='in';ciz()">Gelen kutusu${bek.length?`<span class="rozet">${bek.length}</span>`:''}</button><button role="tab" aria-selected="${mSek==='rap'}" onclick="mSek='rap';ciz()">Rapor</button></div><div class="kpi"><span>Sorumlularda bekleyen</span><b>${TL(top)}</b></div></div>
   ${mSek==='in'?kutuCiz(bek):`${ozetCiz(ss)}
@@ -417,7 +421,7 @@ function kutuCiz(bek){
 }
 // klavye: gelen kutusunda Enter onaylar, R reddeder, ok tuşları işler arasında gezer (animasyon yok, bilerek)
 addEventListener('keydown',e=>{
-  if(location.hash!=='#merkez'||mSek!=='in'||dlg.open||!M||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName))return;
+  if((location.hash!=='#merkez'&&!location.hash.startsWith('#m/'))||mSek!=='in'||dlg.open||!M||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName))return;
   const n=M.hareket.filter(x=>x.durum==='bekliyor').length;
   if(e.key==='Enter'&&$('kana')){e.preventDefault();$('kana').click()}
   else if((e.key==='r'||e.key==='R')&&$('kred')){e.preventDefault();$('kred').click()}
@@ -473,7 +477,7 @@ async function girisYap(){
     const j=await r.json();if(!j.access_token){ger.textContent=j.error_code==='invalid_credentials'?'E-posta ya da parola hatalı.':'Giriş yapılamadı: '+(j.msg||r.status);gb.disabled=false;return}
     oturumYaz(j);M=null;ciz()}catch(e){ger.textContent=hataMetni(e);gb.disabled=false}
 }
-setInterval(async()=>{if(location.hash==='#merkez'&&M&&tok&&!dlg.open&&document.visibilityState==='visible'){try{await mYukle();ciz()}catch{}}},30000);
+setInterval(async()=>{if((location.hash==='#merkez'||location.hash.startsWith('#m/'))&&M&&(tok||YT)&&!dlg.open&&document.visibilityState==='visible'){try{await mYukle();ciz()}catch{}}},30000);
 
 async function karar(id,onay,fire,adet,neden){
   try{await mIs('kt_merkez_karar',{p_id:id,p_onay:onay,p_adet:adet||null,p_fire_odeyen:fire||null,p_neden:neden||null},onay?'Onaylandı':'Reddedildi');if(!dlg.open)ciz()}
@@ -495,7 +499,8 @@ function kisiForm(s){form(s?'Sorumluyu düzenle':'Yeni sorumlu',s?'':'Ekleyince 
 function kisiKaydet(id){const ad=fa.value.trim(),b=fb.value.trim(),t=ft.value.replace(/\D/g,'');
   if(!ad)return $('er').textContent='Ad gerekli.';if(t&&!/^05\d{9}$/.test(t))return $('er').textContent='Telefon 05XXXXXXXXX olmalı (boş da bırakabilirsin).';
   const veri={ad,bolge:b||null,tel:t||null,merkez_stant:fm.checked};
-  gonder(async()=>{if(id)await rest('kt_sorumlu?id=eq.'+id,{method:'PATCH',body:JSON.stringify(veri)});else{const [y]=await rest('kt_sorumlu',{method:'POST',body:JSON.stringify(veri)});acikKisi=y.id}
+  gonder(async()=>{if(YT){const o=await rpc('kt_merkez_sorumlu_kaydet',{p_id:id||null,p_veri:veri});if(!id)acikKisi=o.yeni_id}
+    else if(id)await rest('kt_sorumlu?id=eq.'+id,{method:'PATCH',body:JSON.stringify(veri)});else{const [y]=await rest('kt_sorumlu',{method:'POST',body:JSON.stringify(veri)});acikKisi=y.id}
     await mYukle();bekleyenCiz=true;bildir(id?'Kaydedildi':'Sorumlu eklendi');if(!id)setTimeout(()=>detay(acikKisi),50)})}
 const linkAdresi=s=>location.href.split('#')[0]+'#s/'+s.token;
 function detay(sid){
@@ -550,7 +555,7 @@ async function yeniLink(sid){if(!confirm('Eski link çalışmaz olacak. Yeni lin
   try{await rpc('kt_merkez_yeni_link',{p:sid});await yenidenDetay();bildir('Yeni link hazır, “Linki gönder” ile ilet')}catch(e){bildir(hataMetni(e),1)}}
 async function aktifDegis(sid){const s=kisi(sid);
   if(s.aktif&&(say(s.hesap.el)||+s.hesap.bakiye)&&!confirm(`${s.ad} kişisinin elinde ${say(s.hesap.el)} kitap ve ${TL(s.hesap.bakiye)} bakiye var. Yine de pasife alınsın mı? Linki çalışmaz olur.`))return;
-  try{await rest('kt_sorumlu?id=eq.'+sid,{method:'PATCH',body:JSON.stringify({aktif:!s.aktif})});await yenidenDetay()}catch(e){bildir(hataMetni(e),1)}}
+  try{if(YT)await rpc('kt_merkez_sorumlu_kaydet',{p_id:sid,p_veri:{aktif:!s.aktif}});else await rest('kt_sorumlu?id=eq.'+sid,{method:'PATCH',body:JSON.stringify({aktif:!s.aktif})});await yenidenDetay()}catch(e){bildir(hataMetni(e),1)}}
 
 // ---- sezon ----
 function ayarlarForm(){
@@ -573,7 +578,7 @@ function fiyatKaydet(){const yeni=KAT.map(k=>[k,+$('fy_'+k.id).value]);
   if(yeni.some(([,f])=>!(f>=0)))return $('er').textContent='Fiyatlar sayı olmalı.';
   const degisen=yeni.filter(([k,f])=>f!==+k.fiyat);if(!degisen.length)return dlg.close();
   if(!confirm('Bu sezonun bütün satışları yeni fiyattan hesaplanacak. Emin misin?'))return;
-  gonder(async()=>{for(const [k,f] of degisen)await rest(`kt_kategori?sezon_id=eq.${M.sezon.id}&id=eq.${k.id}`,{method:'PATCH',body:JSON.stringify({fiyat:f})});
+  gonder(async()=>{for(const [k,f] of degisen)if(YT)await rpc('kt_merkez_fiyat',{p_kategori:k.id,p_fiyat:f});else await rest(`kt_kategori?sezon_id=eq.${M.sezon.id}&id=eq.${k.id}`,{method:'PATCH',body:JSON.stringify({fiyat:f})});
     await mYukle();bekleyenCiz=true;bildir('Fiyatlar güncellendi')})}
 function yeniSezonForm(){
   const sat=k=>`<div class="list"><div><b>${esc(k.ad)}</b><input class="t" id="nk_${k.id}" placeholder="Kitap adı" value="${esc(k.kitap||'')}"><input class="t" id="nf_${k.id}" type="number" inputmode="numeric" placeholder="Fiyat ₺" value="${+k.fiyat||''}"></div></div>`;

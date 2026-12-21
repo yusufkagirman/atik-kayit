@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafafa">
 <meta name="robots" content="noindex,nofollow">
-<title>Ufka Yolculuk · Kitap</title>
+<title>Ufka Yolculuk Kitap Takip Sistemi</title>
 <script>document.documentElement.dataset.tema=localStorage.getItem('ufkaTema')||(matchMedia('(prefers-color-scheme: dark)').matches?'koyu':'acik')</script>
 <style>
 :root{--bg:#fafafa;--kart:#fff;--tx:#111;--on:#fff;--mut:#6e6e73;--ln:#ececec;--red:#d92d20;--grn:#079455;--amb:#b54708;--logo:#05b3ce;--perde:#0005}
@@ -249,12 +249,12 @@ main.sor .note{margin-top:20px}
 .kd-k img{width:24px;aspect-ratio:.63;object-fit:cover;border-radius:3px}.kd-k .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kd-k .row span:last-child{flex:none;font-size:13px}.kd-k .yb{height:8px;margin:4px 0 0}.kd-k .tx{color:var(--tx)}
 .kd-blk{border-top:1px solid var(--ln);margin-top:12px;padding-top:12px}
 .kd-bb{display:block;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
-.kd-od{display:grid;grid-template-columns:1fr auto auto;gap:6px}.kd-od .t{margin:0;padding:8px 10px;border-radius:10px}.kd-od .sm{min-height:40px}
+.kd-od{display:grid;grid-template-columns:1fr auto;gap:6px}.kd-od .t{margin:0;padding:8px 10px;border-radius:10px}.kd-od .sm{min-height:40px}
 .kd-is{display:flex;flex-wrap:wrap;gap:6px}.kd-is .sm{min-height:34px;padding:4px 12px;font-size:13px;border-radius:8px;border-width:1px;text-decoration:none}
 
 /* geçmiş listesi */
 .gg-b{position:sticky;top:-20px;z-index:1;background:var(--kart);font-size:12px;font-weight:600;color:var(--mut);padding:12px 0 6px;text-transform:uppercase;letter-spacing:.05em}
-.gs{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
+.gs{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
 .gs-ik{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;line-height:0;background:var(--sec);color:var(--acc)}
 .gs-ik.p{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}.gs-ik.u{background:color-mix(in srgb,var(--amb) 14%,transparent);color:var(--amb)}
 .gs-o{min-width:0}.gs-1{line-height:1.3}.gs-1 .pill{font-size:11px;padding:1px 7px;margin-left:2px}
@@ -270,24 +270,39 @@ details.gd>summary{border-top:1px solid var(--ln);margin-top:12px}
 
 .logolar{display:inline-flex;align-items:center;gap:10px}.logolar .logo{width:70px;height:37px}
 .lay{width:1px;height:24px;background:var(--ln2);display:block}
-.atik{height:37px;width:auto;display:block}[data-tema=koyu] .atik{filter:brightness(1.6) saturate(1.1)}
+.atik{height:37px;width:auto;display:block}
 .giris .logolar{gap:18px}.giris .logolar .logo{width:150px;height:79px}.giris .atik{height:79px}.giris .lay{height:56px}
 
 @media(max-width:439px){.top>.row:first-child>.mut{display:none}}
 /* tanıtım turu */
 #tur{position:fixed;inset:0;z-index:30}
-.tur-sp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 2px var(--acc);transition:all 280ms var(--ease-out);pointer-events:none}
+.tur-sp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 2px var(--acc);pointer-events:none;will-change:left,top,width,height}
 #tur.orta{background:rgba(0,0,0,.55)}#tur.orta .tur-sp{display:none}
-.tur-k{position:fixed;background:var(--kart);color:var(--tx);border-radius:16px;padding:16px 16px 12px;box-shadow:0 12px 40px #0005;transition:top 280ms var(--ease-out),left 280ms var(--ease-out)}
+.tur-k{position:fixed;background:var(--kart);color:var(--tx);border-radius:16px;padding:16px 16px 12px;box-shadow:0 12px 40px #0005;will-change:top,left}
 .tur-k b{display:block;font-size:17px}.tur-k p{margin:6px 0 12px;font-size:15px;color:var(--mut);line-height:1.45}
 .tur-n{font-size:12px;font-weight:600;color:var(--acc);margin-bottom:4px}
 .tur-d{display:flex;align-items:center;gap:6px}.tur-d .sm{min-height:36px;padding:4px 14px;font-size:14px}.tur-d .lnk{padding:8px 0;font-size:14px}
 @media(prefers-reduced-motion:reduce){.tur-sp,.tur-k{transition:none}}
+
+.gs-ik svg{display:block}
+/* sayı kutuları: ok/döndürücü yok, rakam tam ortada */
+.step input{height:42px;padding:0;line-height:42px;-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* seçim düğmeleri */
+.secim{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.secim button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--ln2);background:var(--kart);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:14px;text-align:left;min-height:40px;justify-content:center}
+.secim button small{font-size:12px;color:var(--mut)}
+.secim button[aria-checked=true]{border-color:var(--acc);background:var(--sec);box-shadow:inset 0 0 0 1px var(--acc)}
+.secim.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:260px;overflow:auto}
+/* onay penceresi */
+dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-size:18px}dialog.onay p{color:var(--mut);margin:8px 0 16px;font-size:15px}
 </style>
 </head>
 <body>
 <main id="app"><div class="yuk">Yükleniyor…</div></main>
 <dialog id="dlg"><div id="dc"></div></dialog>
+<dialog id="dlg2" class="onay"><form method="dialog"><b>Emin misiniz?</b><p></p><div class="row" style="justify-content:flex-end;gap:8px"><button class="sm" value="h">Vazgeç</button><button class="sm p" value="e">Evet</button></div></form></dialog>
 <div id="bil" class="bildirim" hidden></div>
 <script src="../config.js"></script>
 <script>
@@ -312,9 +327,9 @@ function hataMetni(e){const m=String(e?.message||e);
   const k=m.match(/(elde_yok|depoda_yok):(\w+)/);const kad=k&&(KAT.find(x=>x.id===k[2])?.ad||k[2]);
   if(k&&k[1]==='elde_yok')return `${kad}: elde o kadar kitap görünmüyor.`;
   if(k)return `Depoda yeterli ${kad} yok.`;
-  const T={gecersiz_link:'Bu link geçersiz ya da kapatılmış. Merkezden yeni link iste.',adet_bos:'En az bir kitap yaz.',zaten_islendi:'Bu iş zaten işlenmiş, liste yenilendi.',
-    depo_eksiye_duser:'Bu iptal depoyu eksiye düşürür. Önce o kitapların teslimini iptal et.',hesap_eksiye_duser:'Bu iptal sorumlunun hesabını eksiye düşürür (sonrasında sayım ya da iade var). Önce sonraki kaydı iptal et ya da tutar düzelt.',sezon_kapali:'Şu an açık sezon yok.',gerekce_gerekli:'Gerekçe yaz.',
-    fire_odeyen_gerekli:'Kaybı kimin karşılayacağını seç.',duzeltme_tutar_ve_gerekce:'Tutar ve gerekçe gerekli.',tutar_gerekli:'Tutarı yaz.',gecersiz_hedef:'Kitabı vereceğin kişiyi seç.',yetkisiz:'Oturum süresi doldu, tekrar giriş yap.'};
+  const T={gecersiz_link:'Bu link geçersiz ya da kapatılmış. Merkezden yeni link iste.',adet_bos:'En az bir kitap yazın.',zaten_islendi:'Bu iş zaten işlenmiş, liste yenilendi.',
+    depo_eksiye_duser:'Bu iptal depoyu eksiye düşürür. Önce o kitapların teslimini iptal et.',hesap_eksiye_duser:'Bu iptal sorumlunun hesabını eksiye düşürür (sonrasında sayım ya da iade var). Önce sonraki kaydı iptal et ya da tutar düzelt.',sezon_kapali:'Şu an açık sezon yok.',gerekce_gerekli:'Gerekçe yazın.',
+    fire_odeyen_gerekli:'Kaybı kimin karşılayacağını seç.',duzeltme_tutar_ve_gerekce:'Tutar ve gerekçe gerekli.',tutar_gerekli:'Tutarı yazın.',gecersiz_hedef:'Kitabı vereceğin kişiyi seç.',yetkisiz:'Oturum süresi doldu, tekrar giriş yap.'};
   for(const x in T)if(m.includes(x))return T[x];
   return m.includes('Failed to fetch')?'İnternet bağlantısı yok gibi. Tekrar dene.':m;
 }
@@ -353,6 +368,14 @@ const ust=(etiket='',sag='')=>`<div class="top"><div class="row" style="gap:10px
 const kitaplar=(sayi,renk=()=>'')=>`<div class="kitaplar">${KAT.map(k=>`<div class="kitap"><img src="${img(k)}" alt="${esc(k.kitap)}" onerror="this.style.visibility='hidden'"><b class="${renk(k)}">${sayi?.[k.id]??0}</b><span>${esc(k.ad)}</span></div>`).join('')}</div>`;
 const kSatir=(k,alt,sag)=>`<div class="k"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(k.ad)}</b><small>${alt}</small></div>${sag}</div>`;
 const step=(id,v)=>`<div class="step"><button onclick="ad('${id}',-1)">−</button><input id="${id}" type="number" inputmode="numeric" min="0" value="${v}"><button onclick="ad('${id}',1)">+</button></div>`;
+// açılır liste yerine temaya uygun seçim düğmeleri; değer gizli alanda (id) durur
+const secim=(id,ops,liste,ilk='')=>`<input type="hidden" id="${id}" value="${ilk}"><div class="secim ${liste?'liste':''}" role="radiogroup">${ops.map(([v,a,alt])=>`<button type="button" role="radio" aria-checked="${v===ilk}" onclick="secimYap(this,'${id}','${v}')"><b>${a}</b>${alt?`<small>${alt}</small>`:''}</button>`).join('')}</div>`;
+function secimYap(b,id,v){$(id).value=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))}
+// tarayıcının onay kutusu yerine temaya uygun onay penceresi
+function sor(m,evet='Evet'){return new Promise(ok=>{const d=$('dlg2');d.querySelector('p').textContent=m;d.querySelector('.p').textContent=evet;
+  d.onclose=()=>ok(d.returnValue==='e');d.returnValue='';d.showModal()})}
+// hitap: "Mehmet Bey", "Dilek Hanım" (kısaltmaları atlar)
+function hitap(ad,cins){const w=String(ad||'').split(/\s+/).filter(x=>x&&!/\.$/.test(x));const i=w[0]||String(ad||'').split(' ')[0];return i+(cins==='kiz'?' Hanım':cins==='erkek'?' Bey':'')}
 function ad(id,d){const i=$(id);i.value=Math.max(0,(+i.value||0)+d)}
 function oku(){return Object.fromEntries(KAT.map(k=>[k.id,Math.max(0,parseInt($('f_'+k.id).value)||0)]))}
 const adetler=(alt,bas=()=>0)=>KAT.map(k=>kSatir(k,alt(k),step('f_'+k.id,bas(k)))).join('');
@@ -411,7 +434,7 @@ async function ciz(){
   if(r==='merkez'){if(YT){YT=null;M=null}await merkezCiz();return turKontrol()}
   app.innerHTML=`<div class="row" style="justify-content:flex-end;height:48px">${temaBtn()}</div>
   <div class="giris"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span>
-  <p class="mut">Kitap takip<br>Bölge sorumlusuysan merkezin sana gönderdiği kişisel linki aç.</p></div>
+  <p><b>Ufka Yolculuk Kitap Takip Sistemi</b></p><p class="mut">Bölge sorumlusuysanız merkezin size gönderdiği kişisel bağlantıyı açın.</p></div>
   <a class="b" href="#merkez">Merkez girişi</a>`;
 }
 
@@ -431,25 +454,25 @@ async function sorumluCiz(t){
   if(!S){try{S=await rpc('kt_sorumlu_ozet',{t})}catch(e){app.innerHTML=`${ust()}<div class="giris"><p>${esc(hataMetni(e))}</p></div>`;return}}
   KAT=S.kategori||[];
   const h=S.hesap,b=+h.bakiye,bek=S.hareket.filter(x=>x.durum==='bekliyor'),c=sayacOku(),n=say(c),tl=KAT.reduce((s,k)=>s+c[k.id]*k.fiyat,0);
-  const ISLER=[['siparis','Kitap iste','Merkez verince hesabına geçer.'],['sayim','Elimde kalanı yaz','Saymayı unuttuysan; satılanı sistem hesaplar.'],['iade','İade et','Kitabı getirince merkez onaylar.'],['fire','Kayıp / hasar bildir','Kimin karşılayacağına merkez karar verir.'],['aktarim','Başka sorumluya ver','Merkez onaylayınca onun hesabına geçer.']];
+  const ISLER=[['siparis','Kitap iste','Merkez verince hesabınıza geçer.'],['sayim','Elimde kalanı yaz','Saymayı unuttuysanız; satılanı sistem hesaplar.'],['iade','İade et','Kitabı getirince merkez onaylar.'],['fire','Kayıp / hasar bildir','Kimin karşılayacağına merkez karar verir.'],['aktarim','Başka sorumluya ver','Merkez onaylayınca onun hesabına geçer.']];
   app.className='sor';
   app.innerHTML=`${ust(esc(S.sezon))}
-  <header class="hd"><div><b>${esc(S.ben.ad.split(' ')[0])}</b><span>${esc(S.ben.bolge||'')}</span></div>
-   <div class="hd-r"><b class="${b>0?'red':'grn'}">${b?TL(Math.abs(b)):'Borç yok'}</b><span>${b>0?'merkeze ödenecek':b<0?'fazla ödediğin':'hesabın kapalı'}</span></div></header>
-  ${say(h.el)?`<div class="gh"><span>Elindeki kitaplar</span><span>${say(h.el)-n} kitap</span></div>
+  <header class="hd"><div><b>${esc(hitap(S.ben.ad,S.ben.cins))}</b><span>${esc(S.ben.bolge||'')}</span></div>
+   <div class="hd-r"><b class="${b>0?'red':'grn'}">${b?TL(Math.abs(b)):'Borç yok'}</b><span>${b>0?'merkeze ödenecek':b<0?'fazla ödediğiniz':'hesabınız kapalı'}</span></div></header>
+  ${say(h.el)?`<div class="gh"><span>Elinizdeki kitaplar</span><span>${say(h.el)-n} kitap</span></div>
   <div class="tiles">${KAT.map(k=>{const a=c[k.id],kal=h.el[k.id]-a;return `<div class="tile"><button class="tb" ${kal<=0?'disabled':''} onclick="art('${k.id}',1)" aria-label="${esc(k.ad)}: bir satış ekle"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><span class="tn" id="n_${k.id}">${kal}</span><span class="ta">${esc(k.ad)}</span><span class="tar" aria-hidden="true">${kal<=0?'Bitti':'+ Sattım'}</span></button>${a?`<span class="tbug">+${a}</span><button class="tgeri" onclick="art('${k.id}',-1)" aria-label="${esc(k.ad)}: son satışı geri al">${GERI}</button>`:''}</div>`}).join('')}</div>`
-  :`<div class="bos"><b>Elinde kitap yok</b><p>Satışa başlamak için merkezden kitap iste.</p><button class="b p" onclick="iste('siparis')">Kitap iste</button></div>`}
+  :`<div class="bos"><b>Elinizde kitap yok</b><p>Satışa başlamak için merkezden kitap isteyin.</p><button class="b p" onclick="iste('siparis')">Kitap iste</button></div>`}
   <div class="yan"><div>
-  ${say(h.el)&&(h.gecen_gun===null||h.gecen_gun>7)?`<div class="note amb">${h.gecen_gun===null?'Henüz sayım yapmadın.':`Son sayım ${h.gecen_gun} gün önce.`} Elindekini saymak 30 saniye. <button class="lnk" onclick="sayim()">Şimdi say</button></div>`:''}
-  ${bek.length?`<div class="gh"><span>Merkez onayında</span></div><div class="grp">${bek.map(x=>`<div class="gr"><div><b>${x.tur==='aktarim'?(x.yon==='gelen'?esc(x.karsi)+' sana veriyor':esc(x.karsi)+' kişisine aktarım'):BASLIK[x.tur]||AD[x.tur]}</b><small>${yaz(x.adet)}</small></div><div class="gr-s"><span class="pill">Bekliyor</span>${x.yon!=='gelen'?`<button class="lnk" onclick="geriCek(${x.id})">Geri çek</button>`:''}</div></div>`).join('')}</div>`:''}
-  ${ipucuAcik()?`<div class="note">İpucu: bu sayfayı telefonunun ana ekranına ekle, uygulama gibi tek dokunuşla açılsın (tarayıcı menüsü → Ana ekrana ekle). <button class="lnk" onclick="ipucuKapat()">Tamam</button></div>`:''}
+  ${say(h.el)&&(h.gecen_gun===null||h.gecen_gun>7)?`<div class="note amb">${h.gecen_gun===null?'Henüz sayım yapmadınız.':`Son sayım ${h.gecen_gun} gün önce.`} Elinizdekini saymak 30 saniye sürer. <button class="lnk" onclick="sayim()">Şimdi say</button></div>`:''}
+  ${bek.length?`<div class="gh"><span>Merkez onayında</span></div><div class="grp">${bek.map(x=>`<div class="gr"><div><b>${x.tur==='aktarim'?(x.yon==='gelen'?esc(x.karsi)+' size veriyor':esc(x.karsi)+' kişisine aktarım'):BASLIK[x.tur]||AD[x.tur]}</b><small>${yaz(x.adet)}</small></div><div class="gr-s"><span class="pill">Bekliyor</span>${x.yon!=='gelen'?`<button class="lnk" onclick="geriCek(${x.id})">Geri çek</button>`:''}</div></div>`).join('')}</div>`:''}
+  ${ipucuAcik()?`<div class="note">İpucu: Bu sayfayı telefonunuzun ana ekranına ekleyin, uygulama gibi tek dokunuşla açılsın (tarayıcı menüsü → Ana ekrana ekle). <button class="lnk" onclick="ipucuKapat()">Tamam</button></div>`:''}
   </div><div>
   <details class="dd" ${digerAcik?'open':''} ontoggle="digerAcik=this.open"><summary><span>Diğer işler</span>${CHEV}</summary>
   <div class="grp">${ISLER.map(([t,a,d])=>`<button class="gr ga" onclick="${t==='sayim'?'sayim()':`iste('${t}')`}"><div><b>${a}</b><small>${d}</small></div>${CHEV}</button>`).join('')}</div></details>
   </div></div>
   <details class="gd"><summary>Geçmiş (${S.hareket.length})</summary>${gecmisListe(S.hareket,x=>x.tur==='aktarim'?(x.yon==='gelen'?'gelen: ':'giden: ')+x.karsi:'')}</details>
-  <p class="mut" style="text-align:center;font-size:13px;margin-top:24px">Bu link sana özel; kimseyle paylaşma.</p>
-  ${say(h.el)?`<div class="altbar">${n?`<button class="b p" id="sk" onclick="satisKaydet()"><span>Günü kapat</span><span class="ek">${n} kitap · ${TL(tl)}</span></button>`:'<p>Sattıkça kitabın kartına bas. Gün sonunda buradan kapat.</p>'}</div>`:''}`;
+  <p class="mut" style="text-align:center;font-size:13px;margin-top:24px">Bu bağlantı size özeldir, lütfen kimseyle paylaşmayın.</p>
+  ${say(h.el)?`<div class="altbar">${n?`<button class="b p" id="sk" onclick="satisKaydet()"><span>Günü kapat</span><span class="ek">${n} kitap · ${TL(tl)}</span></button>`:'<p>Sattıkça kitabın kartına basın. Gün sonunda buradan kapatın.</p>'}</div>`:''}`;
 }
 async function sYenile(f,body){S=await rpc(f,{t:T,...body});KAT=S.kategori;bekleyenCiz=true}
 let satisAcik=false;
@@ -466,45 +489,45 @@ function art(k,d){const c=sayacOku(),kalan=S.hesap.el[k]-c[k];
   if(d>0)try{navigator.vibrate?.(8)}catch{}
   ciz();$('n_'+k)?.animate?.([{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'})}
 async function satisKaydet(){const d=$('sk');if(!d||d.disabled)return;d.disabled=true;
-  try{await satisGonder();bekleyenCiz=false;ciz();bildir('Gün kapatıldı, satışların kaydedildi')}
+  try{await satisGonder();bekleyenCiz=false;ciz();bildir('Gün kapatıldı, satışlarınız kaydedildi')}
   catch(e){bildir('Kaydedilemedi, sayılar telefonda duruyor: '+hataMetni(e),1);d.disabled=false}
 }
 function sayim(){const el=S.hesap.el;
-  form('Elimde kalan','Şu an elinde her kitaptan kaç tane var? Satılanı sistem kendisi hesaplar.',adetler(k=>esc(k.kitap),k=>el[k.id]),'Kaydet','sayimKaydet()')}
+  form('Elimde kalan','Şu an elinizde her kitaptan kaç tane var? Satılanı sistem kendisi hesaplar.',adetler(k=>esc(k.kitap),k=>el[k.id]),'Kaydet','sayimKaydet()')}
 function sayimKaydet(){const a=oku(),k=KAT.find(k=>a[k.id]>S.hesap.el[k.id]);
   if(k)return $('er').textContent=`${k.ad}: en fazla ${S.hesap.el[k.id]} olabilir. Fazlası varsa merkeze haber ver, düzeltsin.`;
   gonder(async()=>{await sYenile('kt_sorumlu_bildir',{p_tur:'sayim',p_adet:a});sayacYaz(bos());bildir('Sayım kaydedildi')})}
 function iste(t){const el=S.hesap.el;
-  const B={siparis:['Kitap iste','Merkez kitabı verince hesabına geçer.'],iade:['İade et','Kitabı merkeze getirince merkez onaylar.'],
+  const B={siparis:['Kitap iste','Merkez kitabı verince hesabınıza geçer.'],iade:['İade et','Kitabı merkeze getirince merkez onaylar.'],
     aktarim:['Başka sorumluya ver','Merkez onaylayınca kitaplar onun hesabına geçer.'],fire:['Kayıp / hasar bildir','Merkez bakar; kaybı kimin karşılayacağına merkez karar verir.']}[t];
-  const ek=t==='aktarim'?`<select class="t" id="hd"><option value="">Kime veriyorsun?</option>${S.arkadaslar.map(a=>`<option value="${a.id}">${esc(a.ad)}${a.bolge?' · '+esc(a.bolge):''}</option>`).join('')}</select>`:'';
+  const ek=t==='aktarim'?`<p class="mut" style="margin:6px 0">Kime veriyorsunuz?</p>${secim('hd',S.arkadaslar.map(a=>[a.id,esc(a.ad),esc(a.bolge||'')]),1)}`:'';
   const not=t==='fire'||t==='aktarim'?`<input class="t" id="nt" maxlength="200" placeholder="${t==='fire'?'Ne oldu? (ör. yağmurda ıslandı)':'Not (isteğe bağlı)'}">`:'';
   form(B[0],B[1],ek+adetler(k=>t==='siparis'?esc(k.kitap):`elinde ${el[k.id]}`)+not,'Gönder',`isteKaydet('${t}')`)}
-function isteKaydet(t){const a=oku();if(!say(a))return $('er').textContent='En az bir kitap yaz.';
+function isteKaydet(t){const a=oku();if(!say(a))return $('er').textContent='En az bir kitap yazın.';
   if(t!=='siparis'){const k=KAT.find(k=>a[k.id]>S.hesap.el[k.id]);if(k)return $('er').textContent=`${k.ad}: elinde ${S.hesap.el[k.id]} var.`}
-  if(t==='aktarim'&&!$('hd').value)return $('er').textContent='Kime vereceğini seç.';
-  if(t==='fire'&&!$('nt').value.trim())return $('er').textContent='Ne olduğunu kısaca yaz.';
+  if(t==='aktarim'&&!$('hd').value)return $('er').textContent='Kime vereceğinizi seçin.';
+  if(t==='fire'&&!$('nt').value.trim())return $('er').textContent='Ne olduğunu kısaca yazın.';
   gonder(async()=>{await sYenile('kt_sorumlu_bildir',{p_tur:t,p_adet:a,p_hedef:t==='aktarim'?$('hd').value:null,p_aciklama:$('nt')?.value.trim()||null});bildir('Merkeze gönderildi')})}
 async function geriCek(id){try{await sYenile('kt_sorumlu_geri_cek',{p_id:id});ciz()}catch(e){bildir(hataMetni(e),1)}}
 
 // ================= TANITIM TURU =================
 // ilk girişte ekranın ilgili yerini vurgulayıp kısa kutularla anlatır; üstteki ? ile tekrar açılır
 const TUR={
- sor:[[null,'Hoş geldin 👋','Kitap satışını buradan takip edeceksin. 30 saniyede gösterelim.'],
-  ['.hd-r','Hesabın','Merkeze ödeyeceğin tutar burada. Ödeme yapınca merkez kaydeder, tutar düşer.'],
-  ['.tiles','Sattıkça bas','Bir kitap sattığında o kitabın kartına bir kez bas. Yanlış bastıysan kartın köşesindeki geri okla düzelt.'],
-  ['.bos','Önce kitap iste','Elinde kitap yok. “Kitap iste” ile merkezden iste, merkez verince burada görünür.'],
-  ['.altbar','Günü kapat','Gün sonunda buraya bas. O günkü satışların merkeze geçer.'],
-  ['details.dd','Diğer işler','Kitap istemek, iade, kayıp bildirmek ve elinde kalanı saymak buradan.'],
-  ['details.gd','Geçmiş','Yaptığın her şey ve merkezin onayları burada listelenir.'],
-  [null,'Hazırsın','Bu turu tekrar görmek istersen üstteki ? düğmesine bas.']],
- mer:[[null,'Merkez paneline hoş geldin','Satışları, parayı ve sorumluları tek ekrandan yöneteceksin. Kısaca gösterelim.'],
+ sor:[[null,()=>`Hoş geldiniz ${esc(hitap(S?.ben?.ad,S?.ben?.cins))}`,'Kitap satışlarınızı buradan takip edeceksiniz. Kısaca gösterelim.'],
+  ['.hd-r','Hesabınız','Merkeze ödenecek tutar burada görünür. Ödeme yaptığınızda merkez kaydeder, tutar düşer.'],
+  ['.tiles','Sattıkça basın','Bir kitap sattığınızda o kitabın kartına bir kez basın. Yanlış bastıysanız kartın köşesindeki geri okla düzeltebilirsiniz.'],
+  ['.bos','Önce kitap isteyin','Elinizde kitap yok. “Kitap iste” ile merkezden isteyin; merkez verince burada görünür.'],
+  ['.altbar','Günü kapatın','Gün sonunda buraya basın. O günkü satışlarınız merkeze iletilir.'],
+  ['details.dd','Diğer işler','Kitap isteme, iade, kayıp bildirimi ve elinizde kalanı sayma işlemleri buradadır.'],
+  ['details.gd','Geçmiş','Yaptığınız her işlem ve merkezin onayları burada listelenir.'],
+  [null,'Hazırsınız','Bu tanıtımı tekrar görmek isterseniz üstteki ? düğmesine basabilirsiniz.']],
+ mer:[[null,'Merkez paneline hoş geldiniz','Satışları, tahsilatı ve sorumluları tek ekrandan yöneteceksiniz. Kısaca gösterelim.'],
   ['.db-kpi','Ana rakamlar','Toplam satış, kasaya giren para, sorumlularda bekleyen para ve kitapların ne kadarının satıldığı.'],
-  ['.is-kart','Bekleyen işler','Sorumlu kitap isteyince ya da iade getirince buraya düşer. Verdiysen “Verdim”, aldıysan “Aldım” de.'],
-  ['.db-tab','Sorumlular','Bir kişiye bas: hesabı açılır. Ödeme al, kitap ver, linkini WhatsApp’tan gönder.'],
-  ['.db-eylem','Kitap geldi · Sorumlu','Yayınevinden kitap gelince “Kitap geldi”. Yeni kişi eklemek için “+ Sorumlu”.'],
-  ['.db-yan .sm[onclick^="hareketlerAc"]','Tüm hareketler','Her kayıt burada. Yanlış girilen bir kaydı buradan iptal edebilirsin.'],
-  [null,'Hazırsın','Bu turu tekrar görmek istersen üstteki ? düğmesine bas.']]};
+  ['.is-kart','Bekleyen işler','Sorumlular kitap istediğinde ya da iade getirdiğinde buraya düşer. Verdiyseniz “Verdim”, aldıysanız “Aldım” deyin.'],
+  ['.db-tab','Sorumlular','Bir kişiye basınca hesabı açılır: ödeme alabilir, kitap verebilir, bağlantısını WhatsApp’tan gönderebilirsiniz.'],
+  ['.db-eylem','Kitap geldi · Sorumlu','Yayınevinden kitap geldiğinde “Kitap geldi”, yeni kişi eklemek için “+ Sorumlu”.'],
+  ['.db-yan .sm[onclick^="hareketlerAc"]','Tüm hareketler','Bütün kayıtlar burada. Yanlış girilen bir kaydı buradan iptal edebilirsiniz.'],
+  [null,'Hazırsınız','Bu tanıtımı tekrar görmek isterseniz üstteki ? düğmesine basabilirsiniz.']]};
 let turA=null;
 const turAnahtar=r=>'ktTur:'+r;
 const turRol=()=>location.hash.startsWith('#s/')?'sor':(location.hash==='#merkez'||location.hash.startsWith('#m/'))?'mer':null;
@@ -516,12 +539,13 @@ function turBitir(){if(!turA)return;try{localStorage.setItem(turAnahtar(turA.r),
 function turGit(d){turA.i+=d;if(turA.i>=turA.ad.length||turA.i<0)return turBitir();turCiz()}
 function turCiz(){
   let o=$('tur');if(!o){o=document.createElement('div');o.id='tur';o.innerHTML='<div class="tur-sp"></div><div class="tur-k" role="dialog" aria-live="polite"></div>';document.body.append(o);addEventListener('resize',turYer)}
-  const [s,b,m]=turA.ad[turA.i],n=turA.ad.length,son=turA.i===n-1;
+  let [s,b,m]=turA.ad[turA.i];if(typeof b==='function')b=b();const n=turA.ad.length,son=turA.i===n-1;
   o.querySelector('.tur-k').innerHTML=`<div class="tur-n">${turA.i+1} / ${n}</div><b>${b}</b><p>${m}</p><div class="tur-d">${son?'':'<button class="lnk" onclick="turBitir()">Geç</button>'}<span style="flex:1"></span>${turA.i?'<button class="sm" onclick="turGit(-1)">Geri</button>':''}<button class="sm p" onclick="turGit(1)">${son?'Başla':'İleri'}</button></div>`;
   const e=s&&[...document.querySelectorAll(s)].find(gorunur);
-  if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(turYer,350)}turYer();
+  if(e){const r=e.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-180)e.scrollIntoView({block:'center',behavior:'smooth'})}turTakip();
   o.querySelector('.tur-k .p').focus({preventScroll:true});
 }
+function turTakip(){const bit=performance.now()+700;const f=()=>{if(!turA)return;turYer();if(performance.now()<bit)requestAnimationFrame(f)};f();const k=$('tur')?.querySelector('.tur-k');k?.animate?.([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
 function turYer(){
   if(!turA)return;const o=$('tur'),sp=o.querySelector('.tur-sp'),k=o.querySelector('.tur-k'),[s]=turA.ad[turA.i];
   const e=s&&[...document.querySelectorAll(s)].find(gorunur),W=innerWidth,H=innerHeight,kw=Math.min(340,W-24);k.style.width=kw+'px';
@@ -607,14 +631,14 @@ function isCiz(bek,sinif){
   ${bek.length?bek.map(x=>{const a=x.adet||{},eksik=x.tur==='siparis'&&KAT.some(k=>(+a[k.id]||0)>(+M.depo[k.id]||0));return `<div class="is">
    <div class="row"><button class="is-ad" onclick="detay('${x.sorumlu_id}')">${esc(kad(x.sorumlu_id))}</button><time class="mut">${trTS(x.olusturma||x.tarih)}</time></div>
    <div class="mut">${ne(x)}: <b class="tx">${say(a)} kitap</b> <small>(${yaz(a)})</small></div>${x.aciklama?`<div class="mut"><i>“${esc(x.aciklama)}”</i></div>`:''}
-   ${eksik?'<div class="red" style="font-size:13px">Depo yetmiyor, “Farklı adet” ile elindekini ver.</div>':''}
+   ${eksik?'<div class="red" style="font-size:13px">Depo yetmiyor; “Farklı adet” ile eldekini verebilirsiniz.</div>':''}
    <div class="is-b">${x.tur==='fire'?`<button class="sm" onclick="karar(${x.id},true,'dernek')">Dernek karşılar</button><button class="sm p" onclick="karar(${x.id},true,'sorumlu')">Sorumlu öder</button>`
     :`<button class="sm p" onclick="karar(${x.id},true)">${{siparis:'Verdim',iade:'Aldım'}[x.tur]||'Onayla'}</button>${x.tur==='siparis'?`<button class="sm" onclick="siparisVer(${x.id})">Farklı adet</button>`:''}`}<button class="sm tehlike" onclick="redForm(${x.id})">Reddet</button></div></div>`}).join('')
   :'<div class="is-bos"><b>✓ Her şey güncel</b><span class="mut">Sorumlulardan yeni istek gelince burada görünür.</span></div>'}</section>`;
 }
 // sorumlu tablosu: satır tıklanınca kişinin hesabı açılır; tahsilat çubuğu ödenen/satış
 function sorumluTablo(ss){
-  if(!ss.length)return '<p class="mut">Henüz sorumlu yok. Üstteki “+ Sorumlu” ile ekle.</p>';
+  if(!ss.length)return '<p class="mut">Henüz sorumlu yok. Üstteki “+ Sorumlu” ile ekleyebilirsiniz.</p>';
   return `<div class="tsar"><table class="ttab db-tab"><tr><th>Sorumlu</th><th>Elinde</th><th class="gz">Sattı</th><th class="gz">Tahsilat</th><th>Ödenecek</th><th class="gz">Son sayım</th></tr>
   ${ss.map(s=>{const h=s.hesap,b=+h.bakiye,st=+h.satis_tl+ +h.duzeltme_tl,o=yuzde(+h.odenen,st);return `<tr class="tik ${s.aktif?'':'soluk'}" onclick="detay('${s.id}')"><td><b>${esc(s.ad)}</b>${s.aktif?'':'<span class="etiket">pasif</span>'}<small>${s.merkez_stant?'merkez stantı':esc(s.bolge||'')}</small></td>
    <td>${say(h.el)}</td><td class="gz">${say(h.sat)}<small>${TL(st)}</small></td><td class="gz"><div class="bar kucuk"><i style="width:${o}%"></i></div><small>%${o}</small></td>
@@ -633,10 +657,10 @@ function girisCiz(){
   <div class="giris" style="padding-bottom:10px"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span><p class="mut">Merkez girişi</p></div>
   <input class="t" id="em" type="email" autocomplete="username" placeholder="E-posta"><input class="t" id="pw" type="password" autocomplete="current-password" placeholder="Parola" onkeydown="if(event.key==='Enter')girisYap()">
   <div class="err" id="ger"></div><button class="b p" id="gb" onclick="girisYap()">Giriş</button>
-  <p class="mut" style="font-size:13px;text-align:center">ATİK yönetim hesabınla gir.</p>`;
+  <p class="mut" style="font-size:13px;text-align:center">ATİK yönetim hesabınızla giriş yapın.</p>`;
 }
 async function girisYap(){
-  if(gb.disabled)return;if(!em.value.trim()||!pw.value)return ger.textContent='E-posta ve parolayı yaz.';
+  if(gb.disabled)return;if(!em.value.trim()||!pw.value)return ger.textContent='E-posta ve parolayı yazın.';
   gb.disabled=true;
   try{const r=await fetch(CFG.URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CFG.ANON,'Content-Type':'application/json'},body:JSON.stringify({email:em.value.trim().toLowerCase(),password:pw.value})});
     const j=await r.json();if(!j.access_token){ger.textContent=j.error_code==='invalid_credentials'?'E-posta ya da parola hatalı.':'Giriş yapılamadı: '+(j.msg||r.status);gb.disabled=false;return}
@@ -649,20 +673,20 @@ async function karar(id,onay,fire,adet,neden){
   catch(e){bildir(hataMetni(e),1);if(/zaten/.test(e.message)){await mYukle();ciz()}}
 }
 function siparisVer(id){const x=M.hareket.find(y=>y.id===id),d=M.depo;
-  form(`${esc(kad(x.sorumlu_id))} kişisine kitap ver`,'İstenen adet yazılı; eksik verdiysen düzelt.',adetler(k=>`istedi ${x.adet[k.id]||0} · depoda ${d[k.id]}`,k=>x.adet[k.id]||0),'Verdim',`gonder(()=>mIs('kt_merkez_karar',{p_id:${id},p_onay:true,p_adet:oku()},'Teslim edildi'))`)}
+  form(`${esc(kad(x.sorumlu_id))} kişisine kitap ver`,'İstenen adet yazılı; eksik verdiyseniz düzeltin.',adetler(k=>`istedi ${x.adet[k.id]||0} · depoda ${d[k.id]}`,k=>x.adet[k.id]||0),'Verdim',`gonder(()=>mIs('kt_merkez_karar',{p_id:${id},p_onay:true,p_adet:oku()},'Teslim edildi'))`)}
 function redForm(id){form('Reddet','Sorumlu nedenini görecek.',`<input class="t" id="nt" maxlength="200" placeholder="Neden? (isteğe bağlı)">`,'Reddet',`gonder(()=>mIs('kt_merkez_karar',{p_id:${id},p_onay:false,p_neden:$('nt').value.trim()||null},'Reddedildi'))`)}
 function iptalForm(id){const x=M.hareket.find(y=>y.id===id);
   form('Kaydı iptal et',`${AD[x.tur]}${x.sorumlu_id?' · '+esc(kad(x.sorumlu_id)):''} · ${x.tur==='odeme'||x.tur==='duzeltme'?TL(x.tutar):yaz(x.adet)} · ${trTS(x.olusturma)}<br>Kayıt silinmez, iptal olarak görünür; hesap kendiliğinden düzelir.`,
-   `<input class="t" id="nt" maxlength="200" placeholder="Neden? (ör. yanlış sayı yazılmış)">`,'İptal et',`if(!$('nt').value.trim())$('er').textContent='Gerekçe yaz.';else gonder(()=>mIs('kt_merkez_iptal',{p_id:${id},p_neden:$('nt').value.trim()},'İptal edildi'))`)}
-function girisForm(){form('Merkeze kitap geldi','Gelen adetleri yaz.',adetler(k=>esc(k.kitap)),'Kaydet',`gonder(()=>mIs('kt_merkez_kayit',{p_tur:'giris',p_adet:oku()},'Depoya eklendi'))`)}
+   `<input class="t" id="nt" maxlength="200" placeholder="Neden? (ör. yanlış sayı yazılmış)">`,'İptal et',`if(!$('nt').value.trim())$('er').textContent='Gerekçe yazın.';else gonder(()=>mIs('kt_merkez_iptal',{p_id:${id},p_neden:$('nt').value.trim()},'İptal edildi'))`)}
+function girisForm(){form('Merkeze kitap geldi','Gelen adetleri yazın.',adetler(k=>esc(k.kitap)),'Kaydet',`gonder(()=>mIs('kt_merkez_kayit',{p_tur:'giris',p_adet:oku()},'Depoya eklendi'))`)}
 function cikisForm(){const d=M.depo;form('Depodan çıkış','Yayınevine iade ya da sorumlu dışı çıkış. Merkezin kendi stantında satış için “merkez stantı” sorumlusu kullan.',
   adetler(k=>`depoda ${d[k.id]}`)+`<input class="t" id="nt" maxlength="200" placeholder="Nereye? (ör. yayınevine iade)">`,'Kaydet',
-  `if(!$('nt').value.trim())$('er').textContent='Nereye gittiğini yaz.';else gonder(()=>mIs('kt_merkez_kayit',{p_tur:'cikis',p_adet:oku(),p_aciklama:$('nt').value.trim()},'Kaydedildi'))`)}
-function kisiForm(s){form(s?'Sorumluyu düzenle':'Yeni sorumlu',s?'':'Ekleyince kişisel linkini WhatsApp’tan gönderebilirsin.',
+  `if(!$('nt').value.trim())$('er').textContent='Nereye gittiğini yazın.';else gonder(()=>mIs('kt_merkez_kayit',{p_tur:'cikis',p_adet:oku(),p_aciklama:$('nt').value.trim()},'Kaydedildi'))`)}
+function kisiForm(s){form(s?'Sorumluyu düzenle':'Yeni sorumlu',s?'':'Ekleyince kişisel bağlantısını WhatsApp’tan gönderebilirsiniz.',
   `<input class="t" id="fa" placeholder="Ad soyad" value="${esc(s?.ad||'')}"><input class="t" id="fb" placeholder="Bölge (ör. Avcılar)" value="${esc(s?.bolge||'')}"><input class="t" id="ft" inputmode="tel" placeholder="Telefon 05XXXXXXXXX" value="${esc(s?.tel||'')}">
   <label class="mut" style="display:flex;gap:8px;align-items:center;padding:8px 0"><input type="checkbox" id="fm" ${s?.merkez_stant?'checked':''}> Merkezin kendi stantı (merkez satışları bu hesaptan)</label>`,s?'Kaydet':'Ekle',`kisiKaydet(${s?`'${s.id}'`:'null'})`)}
 function kisiKaydet(id){const ad=fa.value.trim(),b=fb.value.trim(),t=ft.value.replace(/\D/g,'');
-  if(!ad)return $('er').textContent='Ad gerekli.';if(t&&!/^05\d{9}$/.test(t))return $('er').textContent='Telefon 05XXXXXXXXX olmalı (boş da bırakabilirsin).';
+  if(!ad)return $('er').textContent='Ad gerekli.';if(t&&!/^05\d{9}$/.test(t))return $('er').textContent='Telefon 05XXXXXXXXX olmalı (boş da bırakabilirsiniz).';
   const veri={ad,bolge:b||null,tel:t||null,merkez_stant:fm.checked};
   gonder(async()=>{if(YT){const o=await rpc('kt_merkez_sorumlu_kaydet',{p_id:id||null,p_veri:veri});if(!id)acikKisi=o.yeni_id}
     else if(id)await rest('kt_sorumlu?id=eq.'+id,{method:'PATCH',body:JSON.stringify(veri)});else{const [y]=await rest('kt_sorumlu',{method:'POST',body:JSON.stringify(veri)});acikKisi=y.id}
@@ -670,7 +694,7 @@ function kisiKaydet(id){const ad=fa.value.trim(),b=fb.value.trim(),t=ft.value.re
 const linkAdresi=s=>location.href.split('#')[0]+'#s/'+s.token;
 function detay(sid){
   acikKisi=sid;const s=kisi(sid),h=s.hesap,b=+h.bakiye;
-  const linkMsj=`Selamün aleyküm ${s.ad.split(' ')[0]}, Ufka Yolculuk kitap takip linkiniz: ${linkAdresi(s)} Kitap isteme, satış ve sayımı buradan yapacaksınız. Link size özeldir, lütfen paylaşmayın.`;
+  const linkMsj=`Selamün aleyküm ${hitap(s.ad,s.cins)}, Ufka Yolculuk kitap takip bağlantınız: ${linkAdresi(s)} Kitap isteme, satış ve sayımı buradan yapacaksınız. Link size özeldir, lütfen paylaşmayın.`;
   const wa=m=>s.tel?`https://wa.me/9${s.tel}?text=${encodeURIComponent(m)}`:`https://wa.me/?text=${encodeURIComponent(m)}`;
   const gec=M.hareket.filter(x=>x.sorumlu_id===sid||x.hedef_id===sid),bek=gec.filter(x=>x.durum==='bekliyor').length;
   const st=+h.satis_tl+ +h.duzeltme_tl,o=yuzde(+h.odenen,st),gg=h.gecen_gun,sGec=gg===null||gg>7;
@@ -683,40 +707,40 @@ function detay(sid){
   <div class="kd-kt">${KAT.map(k=>{const al=+h.al[k.id]||0,sa=+h.sat[k.id]||0,el=+h.el[k.id]||0,t=Math.max(1,al);return `<div class="kd-k ${al?'':'soluk'}"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><div><div class="row"><span>${esc(k.kitap)}</span><span class="mut">${sa} sattı · <b class="tx">${el}</b> elinde</span></div>
    <div class="yb">${sa?`<i style="width:${sa/t*100}%"></i>`:''}${el?`<i class="b2" style="width:${el/t*100}%"></i>`:''}${!al?'<i class="b3" style="width:100%"></i>':''}</div></div></div>`}).join('')}
    <div class="lej" style="margin:6px 0 0"><span><i class="nk"></i>Sattı</span><span><i class="nk b2"></i>Elinde</span></div></div>
-  <div class="kd-blk"><span class="kd-bb">Ödeme al</span><div class="kd-od"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Tutar ₺" value="${b>0?Math.round(b):''}"><select class="t" id="ty"><option value="elden">Elden</option><option value="iban">IBAN</option><option value="diger">Diğer</option></select><button class="sm p" id="ob" onclick="odeme('${sid}')">Kaydet</button></div><div class="err" id="er"></div></div>
+  <div class="kd-blk"><span class="kd-bb">Ödeme al</span><div class="kd-od"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Tutar ₺" value="${b>0?Math.round(b):''}"><button class="sm p" id="ob" onclick="odeme('${sid}')">Kaydet</button></div>${secim('ty',[['elden','Elden'],['iban','IBAN'],['diger','Diğer']],0,'elden')}<div class="err" id="er"></div></div>
   <div class="kd-blk"><span class="kd-bb">İşlemler</span><div class="kd-is"><button class="sm" onclick="verForm('${sid}')">Kitap ver</button><button class="sm" onclick="mAdetForm('${sid}','iade')">İade aldım</button><button class="sm" onclick="mAdetForm('${sid}','sayim')">Sayım gir</button><button class="sm" onclick="mAdetForm('${sid}','fire')">Kayıp / hasar</button><button class="sm" onclick="mAdetForm('${sid}','aktarim')">Başkasına aktar</button><button class="sm" onclick="duzeltmeForm('${sid}')">Tutar düzelt</button><a class="sm" target="_blank" href="${wa(linkMsj)}">Linki WhatsApp'tan gönder</a></div></div>
   <details class="gd"><summary>Geçmiş (${gec.length})</summary>${gecmisListe(gec,x=>x.tur==='aktarim'?(x.hedef_id===sid?'gelen: '+kad(x.sorumlu_id):'giden: '+kad(x.hedef_id)):'','iptalForm')}</details>
   <details><summary>Ayarlar</summary>
    <div class="uc" style="margin-top:0"><button class="b" onclick="navigator.clipboard.writeText('${linkAdresi(s)}').then(()=>bildir('Link kopyalandı'))">Linki kopyala</button><button class="b" onclick="kisiForm(kisi('${sid}'))">Bilgileri düzenle</button>
    <button class="b" onclick="yeniLink('${sid}')">Yeni link üret</button><button class="b" onclick="aktifDegis('${sid}')">${s.aktif?'Pasife al':'Tekrar aktif et'}</button></div>
-   <p class="mut" style="font-size:13px">Yeni link: eski link çalışmaz olur (link başkasına geçtiyse). Pasife al: sorumlu bıraktığında; hesabı kapanmadan önce elindekini aktar ya da iade al.</p></details>`;
+   <p class="mut" style="font-size:13px">Yeni link: eski link çalışmaz olur (link başkasına geçtiyse). Pasife al: sorumlu bıraktığında; hesabı kapanmadan önce elindekini aktarın ya da iade alın.</p></details>`;
   if(!dlg.open)dlg.showModal();
 }
 async function yenidenDetay(){await mYukle();bekleyenCiz=true;if(acikKisi&&kisi(acikKisi))detay(acikKisi)}
-async function odeme(sid){const t=+tt.value;if(!(t>0))return er.textContent='Tutarı yaz.';ob.disabled=true;
+async function odeme(sid){const t=+tt.value;if(!(t>0))return er.textContent='Tutarı yazın.';ob.disabled=true;
   try{await mIs('kt_merkez_kayit',{p_tur:'odeme',p_sorumlu:sid,p_tutar:t,p_yontem:ty.value},'Ödeme kaydedildi');detay(sid)}catch(e){er.textContent=hataMetni(e);ob.disabled=false}}
 function verForm(sid){const d=M.depo;
   form(`${esc(kad(sid))} kişisine kitap ver`,'İstek beklemeden doğrudan teslim.',adetler(k=>`depoda ${d[k.id]}`),'Verdim',`mAdetKaydet('${sid}','teslim')`)}
 function mAdetForm(sid,t){const el=kisi(sid).hesap.el;
   const B={iade:['İade aldım','Sorumlu kitabı getirdi.'],sayim:['Sayım gir','Sorumlunun söylediği, elinde kalan adet. Satılanı sistem hesaplar.'],
     fire:['Kayıp / hasar','Elinden düşülür. Kim karşılıyor?'],aktarim:['Başkasına aktar','Bu sorumlunun elindeki kitaplar diğerine geçer.']}[t];
-  const ek=t==='aktarim'?`<select class="t" id="hd"><option value="">Kime?</option>${M.sorumlu.filter(x=>x.aktif&&x.id!==sid).map(a=>`<option value="${a.id}">${esc(a.ad)}</option>`).join('')}</select>`
-    :t==='fire'?`<select class="t" id="fo"><option value="">Kim karşılıyor?</option><option value="sorumlu">Sorumlu öder (satılmış sayılır)</option><option value="dernek">Dernek karşılar (zarar)</option></select>`:'';
+  const ek=t==='aktarim'?`<p class="mut" style="margin:6px 0">Kime aktarılacak?</p>${secim('hd',M.sorumlu.filter(x=>x.aktif&&x.id!==sid).map(a=>[a.id,esc(a.ad),a.merkez_stant?'merkez stantı':esc(a.bolge||'')]),1)}`
+    :t==='fire'?`<p class="mut" style="margin:6px 0">Kim karşılıyor?</p>${secim('fo',[['sorumlu','Sorumlu öder','satılmış sayılır'],['dernek','Dernek karşılar','zarar yazılır']],1)}`:'';
   form(B[0],B[1],ek+adetler(k=>`elinde ${el[k.id]}`,k=>t==='sayim'?el[k.id]:0)+`<input class="t" id="nt" maxlength="200" placeholder="Not (isteğe bağlı)">`,'Kaydet',`mAdetKaydet('${sid}','${t}')`)}
 function mAdetKaydet(sid,t){const a=oku();
-  if(t!=='sayim'&&!say(a))return $('er').textContent='En az bir kitap yaz.';
-  if(t==='aktarim'&&!$('hd').value)return $('er').textContent='Kime aktarılacağını seç.';
-  if(t==='fire'&&!$('fo').value)return $('er').textContent='Kimin karşılayacağını seç.';
+  if(t!=='sayim'&&!say(a))return $('er').textContent='En az bir kitap yazın.';
+  if(t==='aktarim'&&!$('hd').value)return $('er').textContent='Kime aktarılacağını seçin.';
+  if(t==='fire'&&!$('fo').value)return $('er').textContent='Kimin karşılayacağını seçin.';
   gonder(async()=>{await mIs('kt_merkez_kayit',{p_tur:t,p_sorumlu:sid,p_adet:a,p_hedef:$('hd')?.value||null,p_fire_odeyen:$('fo')?.value||null,p_aciklama:$('nt')?.value.trim()||null},'Kaydedildi');setTimeout(()=>detay(sid),50)})}
-function duzeltmeForm(sid){form('Tutar düzelt','İndirim ya da özel durum. Eksi yazarsan borcu azaltır (ör. -200 okul indirimi), artı yazarsan artırır.',
+function duzeltmeForm(sid){form('Tutar düzelt','İndirim ya da özel durum. Eksi yazarsanız borcu azaltır (ör. -200 okul indirimi), artı yazarsanız artırır.',
   `<input class="t" id="tz" type="text" inputmode="numeric" placeholder="Tutar ₺ (ör. -200)"><input class="t" id="nt" maxlength="200" placeholder="Gerekçe (zorunlu)">`,'Kaydet',`duzeltmeKaydet('${sid}')`)}
 function duzeltmeKaydet(sid){const t=+String(tz.value).replace(',','.').replace(/[^\d.-]/g,'');
-  if(!t)return $('er').textContent='Tutarı yaz (eksi ya da artı).';if(!nt.value.trim())return $('er').textContent='Gerekçe yaz.';
+  if(!t)return $('er').textContent='Tutarı yazın (eksi ya da artı).';if(!nt.value.trim())return $('er').textContent='Gerekçe yazın.';
   gonder(async()=>{await mIs('kt_merkez_kayit',{p_tur:'duzeltme',p_sorumlu:sid,p_tutar:t,p_aciklama:nt.value.trim()},'Kaydedildi');setTimeout(()=>detay(sid),50)})}
-async function yeniLink(sid){if(!confirm('Eski link çalışmaz olacak. Yeni link üretilsin mi?'))return;
+async function yeniLink(sid){if(!await sor('Eski bağlantı çalışmaz olacak. Yeni bağlantı üretilsin mi?','Yeni link üret'))return;
   try{await rpc('kt_merkez_yeni_link',{p:sid});await yenidenDetay();bildir('Yeni link hazır, “Linki gönder” ile ilet')}catch(e){bildir(hataMetni(e),1)}}
 async function aktifDegis(sid){const s=kisi(sid);
-  if(s.aktif&&(say(s.hesap.el)||+s.hesap.bakiye)&&!confirm(`${s.ad} kişisinin elinde ${say(s.hesap.el)} kitap ve ${TL(s.hesap.bakiye)} bakiye var. Yine de pasife alınsın mı? Linki çalışmaz olur.`))return;
+  if(s.aktif&&(say(s.hesap.el)||+s.hesap.bakiye)&&!await sor(`${s.ad} kişisinin elinde ${say(s.hesap.el)} kitap ve ${TL(s.hesap.bakiye)} bakiye var. Yine de pasife alınsın mı? Bağlantısı çalışmaz olur.`,'Pasife al'))return;
   try{if(YT)await rpc('kt_merkez_sorumlu_kaydet',{p_id:sid,p_veri:{aktif:!s.aktif}});else await rest('kt_sorumlu?id=eq.'+sid,{method:'PATCH',body:JSON.stringify({aktif:!s.aktif})});await yenidenDetay()}catch(e){bildir(hataMetni(e),1)}}
 
 // ---- sezon ----
@@ -728,7 +752,7 @@ function ayarlarForm(){
 }
 function sezonForm(){
   dc.innerHTML=`<div class="row"><b style="font-size:20px">Sezon: ${esc(M.sezon.ad)}</b><button class="lnk" onclick="dlg.close()">Kapat</button></div>
-  <p class="mut">Fiyatı değiştirirsen bu sezondaki bütün satışlar yeni fiyattan hesaplanır. Sezon ortasında değiştirme; özel indirim için kişinin sayfasında “Tutar düzelt” kullan.</p>
+  <p class="mut">Fiyatı değiştirirseniz bu sezondaki bütün satışlar yeni fiyattan hesaplanır. Sezon ortasında değiştirme; özel indirim için kişinin sayfasında “Tutar düzelt” kullan.</p>
   ${KAT.map(k=>kSatir(k,esc(k.kitap),`<input class="t" id="fy_${k.id}" type="number" inputmode="numeric" value="${+k.fiyat}" style="width:96px;margin:0;text-align:right">`)).join('')}
   <div class="err" id="er"></div><button class="b p" id="fd" onclick="fiyatKaydet()">Fiyatları kaydet</button>
   <h2>Sezon kapanışı</h2>
@@ -736,10 +760,10 @@ function sezonForm(){
   <button class="b" onclick="yeniSezonForm()">Yeni sezon başlat</button>`;
   if(!dlg.open)dlg.showModal();
 }
-function fiyatKaydet(){const yeni=KAT.map(k=>[k,+$('fy_'+k.id).value]);
+async function fiyatKaydet(){const yeni=KAT.map(k=>[k,+$('fy_'+k.id).value]);
   if(yeni.some(([,f])=>!(f>=0)))return $('er').textContent='Fiyatlar sayı olmalı.';
   const degisen=yeni.filter(([k,f])=>f!==+k.fiyat);if(!degisen.length)return dlg.close();
-  if(!confirm('Bu sezonun bütün satışları yeni fiyattan hesaplanacak. Emin misin?'))return;
+  if(!await sor('Bu sezonun bütün satışları yeni fiyattan hesaplanacak.','Fiyatı değiştir'))return;
   gonder(async()=>{for(const [k,f] of degisen)if(YT)await rpc('kt_merkez_fiyat',{p_kategori:k.id,p_fiyat:f});else await rest(`kt_kategori?sezon_id=eq.${M.sezon.id}&id=eq.${k.id}`,{method:'PATCH',body:JSON.stringify({fiyat:f})});
     await mYukle();bekleyenCiz=true;bildir('Fiyatlar güncellendi')})}
 function yeniSezonForm(){
@@ -747,11 +771,11 @@ function yeniSezonForm(){
   const kat=KAT.length?KAT:[{id:'ilk',ad:'İlkokul'},{id:'orta',ad:'Ortaokul'},{id:'lise',ad:'Lise'},{id:'yet',ad:'Yetişkin'}];
   form('Yeni sezon başlat','Bu sezon kapanır; kayıtları silinmez. Sorumlular ve linkleri aynı kalır, hesaplar yeni sezonda sıfırdan başlar. Yeni kapak görselleri ayrıca değişir.',
     `<input class="t" id="sa" placeholder="Sezon adı / teması">${kat.map(sat).join('')}`,'Sezonu başlat',`yeniSezonKaydet(${JSON.stringify(kat.map(k=>({id:k.id,ad:k.ad}))).replace(/"/g,'&quot;')})`)}
-function yeniSezonKaydet(kat){
-  if(!sa.value.trim())return $('er').textContent='Sezon adını yaz.';
+async function yeniSezonKaydet(kat){
+  if(!sa.value.trim())return $('er').textContent='Sezon adını yazın.';
   const liste=kat.map(k=>({...k,kitap:$('nk_'+k.id).value.trim(),fiyat:+$('nf_'+k.id).value}));
-  if(liste.some(k=>!k.kitap||!(k.fiyat>=0)))return $('er').textContent='Her kitabın adını ve fiyatını yaz.';
-  if(M.sezon&&!confirm(`“${M.sezon.ad}” sezonu kapanacak. Emin misin?`))return;
+  if(liste.some(k=>!k.kitap||!(k.fiyat>=0)))return $('er').textContent='Her kitabın adını ve fiyatını yazın.';
+  if(M.sezon&&!await sor(`“${M.sezon.ad}” sezonu kapanacak.`,'Sezonu kapat'))return;
   gonder(()=>mIs('kt_merkez_yeni_sezon',{p_ad:sa.value.trim(),p_kategori:liste},'Yeni sezon başladı'))}
 
 ciz();

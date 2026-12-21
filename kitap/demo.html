@@ -345,7 +345,9 @@ const _SO=s=>({ben:{id:s.id,ad:s.ad,bolge:s.bolge,cins:s.cins},sezon:_M.sezon.ad
  hareket:_M.hareket.filter(x=>x.sorumlu_id===s.id||x.hedef_id===s.id).map(x=>({...x,tarih:x.olusturma,yon:x.tur==='aktarim'?(x.hedef_id===s.id?'gelen':'giden'):null,karsi:x.tur==='aktarim'?_S.find(y=>y.id===(x.hedef_id===s.id?x.sorumlu_id:x.hedef_id)).ad:null}))});
 window.fetch=async(u,o={})=>{const f=String(u).split('/').pop().split('?')[0];let b={};try{b=JSON.parse(o.body||'{}')}catch{}
  const J=j=>new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});
- if(f==='kt_sorumlu_ozet'||f.startsWith('kt_sorumlu_')){const s=_S.find(x=>x.token===b.t)||_S[0];if(f!=='kt_sorumlu_ozet')onizNot();return J(_SO(s))}
+ if(f==='kt_sorumlu_ozet'||f.startsWith('kt_sorumlu_')){const s=_S.find(x=>x.token===b.t)||_S[0];
+ if(f==='kt_sorumlu_bildir'&&b.p_tur==='sayim'){const h=s.hesap;let tl=0;for(const k of _K){h.el[k.id]=b.p_adet[k.id];h.sat[k.id]=h.al[k.id]-h.el[k.id];tl+=h.sat[k.id]*k.fiyat}h.satis_tl=tl;h.bakiye=tl+h.duzeltme_tl-h.odenen;h.gecen_gun=0}
+ else if(f!=='kt_sorumlu_ozet')onizNot();return J(_SO(s))}
  if(f==='kt_merkez_ozet')return J(_M);
  onizNot();return f.startsWith('kt_')?J(_M):J([{..._S[0]}]);};
 function onizNot(){setTimeout(()=>bildir('Önizleme: bu işlem gerçek sürümde kaydedilir'),400)}
@@ -504,7 +506,7 @@ async function sorumluCiz(t){
   app.className='sor';
   app.innerHTML=`${ust(esc(S.sezon))}
   <header class="hd"><div><b>${esc(hitap(S.ben.ad,S.ben.cins))}</b><span>${esc(S.ben.bolge||'')}</span></div>
-   <div class="hd-r"><b class="${b>0?'red':'grn'}">${b?TL(Math.abs(b)):'Borç yok'}</b><span>${b>0?'merkeze teslim edilecek para':b<0?'fazla ödediğiniz':'hesabınız kapalı'}</span></div></header>
+   <div class="hd-r"><b class="${b+tl>0?'red':'grn'}">${b+tl?TL(Math.abs(b+tl)):'Borç yok'}</b><span>${b+tl>0?'merkeze teslim edilecek para':b+tl<0?'fazla ödediğiniz':'hesabınız kapalı'}</span>${tl?`<span class="grn">bugünkü ${n} satış (+${TL(tl)}) dahil</span>`:''}</div></header>
   ${say(h.el)?`<div class="gh"><span>Elinizdeki kitaplar</span><span>${say(h.el)-n} kitap</span></div>
   <div class="tiles">${KAT.map(k=>{const a=c[k.id],kal=h.el[k.id]-a;return `<div class="tile"><button class="tb" ${kal<=0?'disabled':''} onclick="art('${k.id}',1)" aria-label="${esc(k.ad)}: bir satış ekle"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><span class="tn" id="n_${k.id}">${kal}</span><span class="ta">${esc(k.ad)}</span><span class="tar" aria-hidden="true">${kal<=0?'Bitti':'+ Sattım'}</span></button>${a?`<span class="tbug">+${a}</span><button class="tgeri" onclick="art('${k.id}',-1)" aria-label="${esc(k.ad)}: son satışı geri al">${GERI}</button>`:''}</div>`}).join('')}</div>`
   :`<div class="bos"><b>Elinizde kitap yok</b><p>Satışa başlamak için merkezden kitap isteyin.</p><button class="b p" onclick="iste('siparis')">Kitap iste</button></div>`}

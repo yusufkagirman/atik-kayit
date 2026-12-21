@@ -307,12 +307,13 @@ dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-si
 .gs-n{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle;position:relative;top:-1px}.gs-n.n-p{background:var(--grn)}.gs-n.n-u{background:var(--amb)}.gs small{padding-left:16px}.gs .gs-ip{padding-left:0}
 #bil{inset:auto;margin:0;border:0;left:50%;bottom:max(18px,env(safe-area-inset-bottom));overflow:visible}#bil:not(:popover-open):not(.eski){display:none}
 .is-b .is-red{color:var(--red);font-size:13px;font-weight:600;text-decoration:none;padding:6px 0}.is-ara{flex:1}.is-b .sm.p{width:124px;justify-content:center}.is-b .sm{white-space:nowrap}.fil{flex-wrap:wrap;overflow:visible}
+#dc:focus{outline:none}
 </style>
 </head>
 <body>
 <div style="background:#05b3ce;color:#fff;text-align:center;font:600 14px system-ui;padding:8px">Tanıtım sürümü: örnek veri, işlemler kaydedilmez</div>
 <main id="app"><div class="yuk">Yükleniyor…</div></main>
-<dialog id="dlg"><div id="dc"></div></dialog>
+<dialog id="dlg"><div id="dc" tabindex="-1" autofocus></div></dialog>
 <dialog id="dlg2" class="onay"><form method="dialog"><b>Emin misiniz?</b><p></p><div class="row" style="justify-content:flex-end;gap:8px"><button class="sm" value="h">Vazgeç</button><button class="sm p" value="e">Evet</button></div></form></dialog>
 <div id="bil" class="bildirim" popover="manual"></div>
 <script>

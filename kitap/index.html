@@ -309,13 +309,13 @@ async function merkezCiz(){
   const isMetni=x=>({siparis:'kitap istiyor',iade:'iade getiriyor',fire:'kayıp/hasar bildirdi',aktarim:`${esc(kad(x.hedef_id))} kişisine veriyor`})[x.tur];
   app.className='genis';
   app.innerHTML=`${ust('Merkez · '+esc(M.sezon.ad),`<button class="ikon" onclick="cikis()">Çıkış</button>`)}
-  <div class="aks"><button class="sm p" onclick="girisForm()">+ Kitap geldi</button><button class="sm" onclick="kisiForm()">+ Sorumlu</button><button class="sm" onclick="cikisForm()">Depodan çıkış</button><button class="sm" onclick="sezonForm()">Sezon ve fiyatlar</button></div>
+  <div class="aks"><button class="sm p" onclick="girisForm()">+ Kitap geldi</button><button class="sm" onclick="kisiForm()">+ Sorumlu</button><button class="sm" onclick="ayarlarForm()">Ayarlar</button></div>
   <div class="mz"><section class="sol">
   <h2 style="margin-top:14px">Yapılacaklar${bek.length?' · '+bek.length:''}</h2>
   <div class="list">${bek.length?bek.map(x=>`<div><div class="row"><div><b>${esc(kad(x.sorumlu_id))}</b> <span class="mut">${isMetni(x)}</span><div>${yaz(x.adet)}</div>${x.aciklama?`<div class="mut">“${esc(x.aciklama)}”</div>`:''}</div>
-    ${x.tur==='siparis'?`<button class="sm p" onclick="siparisVer(${x.id})">Verdim</button>`:x.tur==='iade'?`<button class="sm p" onclick="karar(${x.id},true)">Aldım</button>`:x.tur==='aktarim'?`<button class="sm p" onclick="karar(${x.id},true)">Onayla</button>`:''}</div>
+    ${x.tur==='siparis'?`<button class="sm p" onclick="karar(${x.id},true)">Verdim</button>`:x.tur==='iade'?`<button class="sm p" onclick="karar(${x.id},true)">Aldım</button>`:x.tur==='aktarim'?`<button class="sm p" onclick="karar(${x.id},true)">Onayla</button>`:''}</div>
     ${x.tur==='fire'?`<div class="two" style="margin-top:8px"><button class="sm" onclick="karar(${x.id},true,'sorumlu')">Sorumlu öder</button><button class="sm" onclick="karar(${x.id},true,'dernek')">Dernek karşılar</button></div>`:''}
-    <button class="lnk" style="padding:10px 0 4px" onclick="redForm(${x.id})">reddet</button></div>`).join(''):'<div class="mut">Bekleyen iş yok ✓</div>'}</div>
+    ${x.tur==='siparis'?`<button class="lnk" style="padding:10px 14px 4px 0" onclick="siparisVer(${x.id})">farklı adet verdim</button>`:''}<button class="lnk" style="padding:10px 0 4px" onclick="redForm(${x.id})">reddet</button></div>`).join(''):'<div class="mut">Bekleyen iş yok ✓</div>'}</div>
   </section><section class="sag">
   ${ozetCiz(ss)}
   <h2>Sorumlular · beklenen ${TL(top)}</h2>
@@ -412,14 +412,14 @@ function detay(sid){
   <div style="text-align:center;padding:16px 0 6px"><div class="${b>0?'red':'grn'}" style="font-size:42px;font-weight:700">${b<0?TL(-b):TL(b)}</div><div class="mut">${b<0?'alacaklı (fazla ödedi)':'ödenecek'} · satış ${TL(h.satis_tl)}${+h.duzeltme_tl?` ${+h.duzeltme_tl>0?'+':'−'} düzeltme ${TL(Math.abs(h.duzeltme_tl))}`:''} − ödenen ${TL(h.odenen)}</div></div>
   <table><tr><th></th><th>Aldı</th><th>Sattı</th><th>Elinde</th></tr>${KAT.map(k=>`<tr><td>${esc(k.ad)}</td><td>${h.al[k.id]}</td><td>${h.sat[k.id]}</td><td><b>${h.el[k.id]}</b></td></tr>`).join('')}</table>
   <h2 class="grup">Para</h2>
-  <div class="row" style="gap:8px;margin-top:8px"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Alınan para ₺" style="margin:0"><select class="t" id="ty" style="margin:0;width:auto"><option value="elden">Elden</option><option value="iban">IBAN</option><option value="diger">Diğer</option></select></div>
+  <div class="row" style="gap:8px;margin-top:8px"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Alınan para ₺" value="${b>0?Math.round(b):''}" style="margin:0"><select class="t" id="ty" style="margin:0;width:auto"><option value="elden">Elden</option><option value="iban">IBAN</option><option value="diger">Diğer</option></select></div>
   <button class="b p" id="ob" style="margin-top:8px" onclick="odeme('${sid}')">Ödeme al</button>
   <div class="err" id="er"></div>
   <button class="lnk" style="padding:4px 0" onclick="duzeltmeForm('${sid}')">Tutar düzelt (indirim ya da özel durum)</button>
   <h2 class="grup">Kitap</h2>
-  <div class="uc"><button class="b" onclick="verForm('${sid}')">Kitap ver</button><button class="b" onclick="mAdetForm('${sid}','sayim')">Sayım gir</button>
-   <button class="b" onclick="mAdetForm('${sid}','iade')">İade aldım</button><button class="b" onclick="mAdetForm('${sid}','fire')">Kayıp / hasar</button>
-   <button class="b" onclick="mAdetForm('${sid}','aktarim')">Başkasına aktar</button></div>
+  <div class="uc"><button class="b" onclick="verForm('${sid}')">Kitap ver</button><button class="b" onclick="mAdetForm('${sid}','iade')">İade aldım</button></div>
+  <details><summary>Diğer: sayım, kayıp, aktarım</summary><div class="uc" style="margin-top:0"><button class="b" onclick="mAdetForm('${sid}','sayim')">Sayım gir</button><button class="b" onclick="mAdetForm('${sid}','fire')">Kayıp / hasar</button>
+   <button class="b" onclick="mAdetForm('${sid}','aktarim')">Başkasına aktar</button></div></details>
   <h2 class="grup">WhatsApp</h2>
   <div class="uc"><a class="b" target="_blank" href="${wa(linkMsj)}">Linki gönder</a><a class="b" target="_blank" href="${wa(hatirlat)}">Hatırlat</a></div>
   <details><summary>Geçmiş</summary>${gec.map(x=>gecmisSatir(x,x.tur==='aktarim'?(x.hedef_id===sid?'gelen: '+kad(x.sorumlu_id):'giden: '+kad(x.hedef_id)):'','iptalForm')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
@@ -457,6 +457,12 @@ async function aktifDegis(sid){const s=kisi(sid);
   try{await rest('kt_sorumlu?id=eq.'+sid,{method:'PATCH',body:JSON.stringify({aktif:!s.aktif})});await yenidenDetay()}catch(e){bildir(hataMetni(e),1)}}
 
 // ---- sezon ----
+function ayarlarForm(){
+  dc.innerHTML=`<div class="row"><b style="font-size:20px">Ayarlar</b><button class="lnk" onclick="dlg.close()">Kapat</button></div>
+  <div class="uc"><button class="b" onclick="sezonForm()">Sezon ve fiyatlar</button><button class="b" onclick="cikisForm()">Depodan çıkış</button></div>
+  <p class="mut" style="font-size:14px">Depodan çıkış: yayınevine iade gibi sorumlu dışı çıkışlar. Sezon: fiyatlar ve sezon kapanışı.</p>`;
+  if(!dlg.open)dlg.showModal();
+}
 function sezonForm(){
   dc.innerHTML=`<div class="row"><b style="font-size:20px">Sezon: ${esc(M.sezon.ad)}</b><button class="lnk" onclick="dlg.close()">Kapat</button></div>
   <p class="mut">Fiyatı değiştirirsen bu sezondaki bütün satışlar yeni fiyattan hesaplanır. Sezon ortasında değiştirme; özel indirim için kişinin sayfasında “Tutar düzelt” kullan.</p>
@@ -474,7 +480,7 @@ function fiyatKaydet(){const yeni=KAT.map(k=>[k,+$('fy_'+k.id).value]);
   gonder(async()=>{for(const [k,f] of degisen)await rest(`kt_kategori?sezon_id=eq.${M.sezon.id}&id=eq.${k.id}`,{method:'PATCH',body:JSON.stringify({fiyat:f})});
     await mYukle();bekleyenCiz=true;bildir('Fiyatlar güncellendi')})}
 function yeniSezonForm(){
-  const sat=k=>`<div class="list"><div><b>${esc(k.ad)}</b><input class="t" id="nk_${k.id}" placeholder="Kitap adı" value=""><input class="t" id="nf_${k.id}" type="number" inputmode="numeric" placeholder="Fiyat ₺" value="${+k.fiyat||''}"></div></div>`;
+  const sat=k=>`<div class="list"><div><b>${esc(k.ad)}</b><input class="t" id="nk_${k.id}" placeholder="Kitap adı" value="${esc(k.kitap||'')}"><input class="t" id="nf_${k.id}" type="number" inputmode="numeric" placeholder="Fiyat ₺" value="${+k.fiyat||''}"></div></div>`;
   const kat=KAT.length?KAT:[{id:'ilk',ad:'İlkokul'},{id:'orta',ad:'Ortaokul'},{id:'lise',ad:'Lise'},{id:'yet',ad:'Yetişkin'}];
   form('Yeni sezon başlat','Bu sezon kapanır; kayıtları silinmez. Sorumlular ve linkleri aynı kalır, hesaplar yeni sezonda sıfırdan başlar. Yeni kapak görselleri ayrıca değişir.',
     `<input class="t" id="sa" placeholder="Sezon adı / teması">${kat.map(sat).join('')}`,'Sezonu başlat',`yeniSezonKaydet(${JSON.stringify(kat.map(k=>({id:k.id,ad:k.ad}))).replace(/"/g,'&quot;')})`)}

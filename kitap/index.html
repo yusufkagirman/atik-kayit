@@ -8,7 +8,7 @@
 <title>Ufka Yolculuk · Kitap</title>
 <script>document.documentElement.dataset.tema=localStorage.getItem('ufkaTema')||(matchMedia('(prefers-color-scheme: dark)').matches?'koyu':'acik')</script>
 <style>
-:root{--bg:#fafafa;--kart:#fff;--tx:#111;--on:#fff;--mut:#8a8a8a;--ln:#ececec;--red:#d92d20;--grn:#079455;--amb:#b54708;--logo:#05b3ce;--perde:#0005}
+:root{--bg:#fafafa;--kart:#fff;--tx:#111;--on:#fff;--mut:#6e6e73;--ln:#ececec;--red:#d92d20;--grn:#079455;--amb:#b54708;--logo:#05b3ce;--perde:#0005}
 [data-tema=koyu]{--bg:#0c0c0d;--kart:#17171a;--tx:#f3f3f3;--on:#111;--mut:#8d8d93;--ln:#28282d;--red:#ff6b5e;--grn:#3ccb7f;--amb:#f5a524;--perde:#000a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{color-scheme:light}[data-tema=koyu]{color-scheme:dark}
@@ -86,6 +86,24 @@ textarea.t{min-height:80px;resize:vertical}
 .yuk{text-align:center;padding:60px 0;color:var(--mut)}
 .bildirim{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--on);padding:12px 18px;border-radius:14px;font-size:15px;z-index:9;max-width:92vw;box-shadow:0 6px 24px #0003}
 .bildirim.hata{background:var(--red);color:#fff}
+/* merkez: geniş ekranda iki sütun (solda iş listesi, sağda özet ve sorumlu tablosu) */
+main.genis{max-width:1240px}
+.aks{display:flex;gap:8px;overflow-x:auto;margin:2px -18px 4px;padding:2px 18px;scrollbar-width:none}.aks::-webkit-scrollbar{display:none}
+.aks .sm{flex:none}
+.yalniz-genis{display:none!important}
+.ttab tr.tik{cursor:pointer}.ttab td{padding:11px 8px;white-space:nowrap}.ttab td:first-child{white-space:normal}.ttab th{padding:6px 8px}
+.ttab td small{display:block;color:var(--mut);font-size:13px}
+@media(hover:hover) and (pointer:fine){.ttab tr.tik:hover{background:color-mix(in srgb,var(--kart) 92%,var(--tx))}}
+@media(min-width:1000px){
+ main.genis{padding:20px 32px 60px}
+ .mz{display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:36px;align-items:start}
+ .mz .sol{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain}
+ .mz .sag .kitaplar{max-width:420px}
+ .yalniz-dar{display:none!important}.yalniz-genis{display:block!important}table.yalniz-genis{display:table!important}
+ dialog{max-width:600px}
+}
+.grup{font-size:12px;margin:18px 0 0}
+.note .lnk{padding:10px 6px;margin:-10px 0}
 .etiket{display:inline-block;font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:1px 7px;color:var(--mut);margin-left:4px}
 </style>
 </head>
@@ -183,6 +201,7 @@ async function ciz(){
   const r=location.hash.slice(1);
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#fafafa';
   if(dlg.open){bekleyenCiz=true;return}
+  app.className='';
   if(r.startsWith('s/'))return sorumluCiz(r.slice(2));
   if(r==='merkez')return merkezCiz();
   app.innerHTML=`<div class="row" style="justify-content:flex-end;height:48px">${temaBtn()}</div>
@@ -208,8 +227,8 @@ async function sorumluCiz(t){
   <button class="b p" onclick="satis()">Satış gir</button>
   <div class="two"><button class="b" onclick="iste('siparis')">Kitap iste</button><button class="b" onclick="iste('iade')">İade et</button></div>
   <div class="two"><button class="b" onclick="iste('aktarim')">Başka sorumluya ver</button><button class="b" onclick="iste('fire')">Kayıp / hasar</button></div>
-  ${bek.map(x=>`<div class="note">⏳ ${x.tur==='aktarim'?(x.yon==='gelen'?esc(x.karsi)+' sana kitap veriyor':esc(x.karsi)+' için aktarımın'):AD[x.tur]} merkez onayında: ${yaz(x.adet)}${x.yon!=='gelen'?` <button class="lnk" style="padding:0 0 0 6px" onclick="geriCek(${x.id})">geri çek</button>`:''}</div>`).join('')}
-  ${say(h.el)&&(h.gecen_gun===null||h.gecen_gun>7)?`<div class="note amb">${h.gecen_gun===null?'Henüz sayım yapmadın.':`Son sayım ${h.gecen_gun} gün önce.`} Elindekini saymak 30 saniye: <button class="lnk" style="padding:0" onclick="sayim()">şimdi say</button></div>`:''}
+  ${bek.map(x=>`<div class="note">⏳ ${x.tur==='aktarim'?(x.yon==='gelen'?esc(x.karsi)+' sana kitap veriyor':esc(x.karsi)+' için aktarımın'):AD[x.tur]} merkez onayında: ${yaz(x.adet)}${x.yon!=='gelen'?` <button class="lnk" onclick="geriCek(${x.id})">geri çek</button>`:''}</div>`).join('')}
+  ${say(h.el)&&(h.gecen_gun===null||h.gecen_gun>7)?`<div class="note amb">${h.gecen_gun===null?'Henüz sayım yapmadın.':`Son sayım ${h.gecen_gun} gün önce.`} Elindekini saymak 30 saniye: <button class="lnk" onclick="sayim()">şimdi say</button></div>`:''}
   <details><summary>Geçmiş</summary>${S.hareket.map(x=>gecmisSatir(x,x.tur==='aktarim'?(x.yon==='gelen'?'gelen: ':'giden: ')+x.karsi:'')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
   <p class="mut" style="text-align:center;font-size:13px;margin-top:24px">Bu link sana özel; kimseyle paylaşma.</p>`;
 }
@@ -276,20 +295,24 @@ async function merkezCiz(){
   const ss=M.sorumlu.filter(s=>s.aktif||say(s.hesap.el)||+s.hesap.bakiye).sort((a,b)=>(b.aktif-a.aktif)||(b.hesap.bakiye-a.hesap.bakiye));
   const top=ss.reduce((t,s)=>t+Math.max(0,+s.hesap.bakiye),0);
   const isMetni=x=>({siparis:'kitap istiyor',iade:'iade getiriyor',fire:'kayıp/hasar bildirdi',aktarim:`${esc(kad(x.hedef_id))} kişisine veriyor`})[x.tur];
+  app.className='genis';
   app.innerHTML=`${ust('Merkez · '+esc(M.sezon.ad),`<button class="ikon" onclick="cikis()">Çıkış</button>`)}
-  <h2 style="margin-top:8px">Yapılacaklar</h2>
+  <div class="aks"><button class="sm p" onclick="girisForm()">+ Kitap geldi</button><button class="sm" onclick="kisiForm()">+ Sorumlu</button><button class="sm" onclick="cikisForm()">Depodan çıkış</button><button class="sm" onclick="sezonForm()">Sezon ve fiyatlar</button></div>
+  <div class="mz"><section class="sol">
+  <h2 style="margin-top:14px">Yapılacaklar${bek.length?' · '+bek.length:''}</h2>
   <div class="list">${bek.length?bek.map(x=>`<div><div class="row"><div><b>${esc(kad(x.sorumlu_id))}</b> <span class="mut">${isMetni(x)}</span><div>${yaz(x.adet)}</div>${x.aciklama?`<div class="mut">“${esc(x.aciklama)}”</div>`:''}</div>
     ${x.tur==='siparis'?`<button class="sm p" onclick="siparisVer(${x.id})">Verdim</button>`:x.tur==='iade'?`<button class="sm p" onclick="karar(${x.id},true)">Aldım</button>`:x.tur==='aktarim'?`<button class="sm p" onclick="karar(${x.id},true)">Onayla</button>`:''}</div>
     ${x.tur==='fire'?`<div class="two" style="margin-top:8px"><button class="sm" onclick="karar(${x.id},true,'sorumlu')">Sorumlu öder</button><button class="sm" onclick="karar(${x.id},true,'dernek')">Dernek karşılar</button></div>`:''}
-    <button class="lnk" style="padding:6px 0 0" onclick="redForm(${x.id})">reddet</button></div>`).join(''):'<div class="mut">Bekleyen iş yok ✓</div>'}</div>
+    <button class="lnk" style="padding:10px 0 4px" onclick="redForm(${x.id})">reddet</button></div>`).join(''):'<div class="mut">Bekleyen iş yok ✓</div>'}</div>
+  </section><section class="sag">
   ${ozetCiz(ss)}
+  <h2>Sorumlular · beklenen ${TL(top)}</h2>
+  ${sorumluTablo(ss)}
+  <div class="list yalniz-dar">${ss.map(s=>{const h=s.hesap,b=+h.bakiye;return `<div class="tik ${s.aktif?'':'soluk'}" onclick="detay('${s.id}')" style="cursor:pointer"><div class="row"><b>${esc(s.ad)}${s.merkez_stant?'<span class="etiket">merkez stantı</span>':''}${s.aktif?'':'<span class="etiket">pasif</span>'}</b><b class="${b>0?'red':b<0?'grn':'mut'}">${b<0?'alacaklı '+TL(-b):TL(b)}</b></div>
+   <div class="mut">${s.bolge?esc(s.bolge)+' · ':''}sattı ${say(h.sat)} (${TL(+h.satis_tl+ +h.duzeltme_tl)}) · elinde ${say(h.el)} · <span class="${h.gecen_gun===null||h.gecen_gun>7?'amb':''}">${h.gecen_gun===null?'sayım yok':`sayım ${h.gecen_gun} gün önce`}</span></div></div>`}).join('')||'<div class="mut">Henüz sorumlu yok. Üstteki “+ Sorumlu” ile ekle.</div>'}</div>
   <h2>Depoda · ${say(d)} kitap</h2>
   ${kitaplar(d,k=>d[k.id]<50?'red':'')}
-  <h2>Sorumlular · beklenen ${TL(top)}</h2>
-  <div class="list">${ss.map(s=>{const h=s.hesap,b=+h.bakiye;return `<div class="tik ${s.aktif?'':'soluk'}" onclick="detay('${s.id}')" style="cursor:pointer"><div class="row"><b>${esc(s.ad)}${s.merkez_stant?'<span class="etiket">merkez stantı</span>':''}${s.aktif?'':'<span class="etiket">pasif</span>'}</b><b class="${b>0?'red':b<0?'grn':'mut'}">${b<0?'alacaklı '+TL(-b):TL(b)}</b></div>
-   <div class="mut">${s.bolge?esc(s.bolge)+' · ':''}sattı ${say(h.sat)} (${TL(+h.satis_tl+ +h.duzeltme_tl)}) · elinde ${say(h.el)} · <span class="${h.gecen_gun===null||h.gecen_gun>7?'amb':''}">${h.gecen_gun===null?'sayım yok':`sayım ${h.gecen_gun} gün önce`}</span></div></div>`}).join('')||'<div class="mut">Henüz sorumlu yok. Aşağıdan ekle.</div>'}</div>
-  <div class="two"><button class="b" onclick="girisForm()">+ Kitap geldi</button><button class="b" onclick="kisiForm()">+ Sorumlu</button></div>
-  <div class="two"><button class="b" onclick="cikisForm()">Depodan çıkış</button><button class="b" onclick="sezonForm()">Sezon ve fiyatlar</button></div>
+  </section></div>
   <details><summary>Tüm hareketler</summary>${M.hareket.slice(0,200).map(x=>gecmisSatir(x,x.sorumlu_id?kad(x.sorumlu_id)+(x.hedef_id?' → '+kad(x.hedef_id):''):'','iptalForm')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
   <p class="mut" style="text-align:center;font-size:13px">Son güncelleme ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</p>`;
 }
@@ -306,10 +329,20 @@ function ozetCiz(ss){
    <div><div class="mut">Beklenen</div><b style="font-size:20px" class="${bek?'red':''}">${TL(bek)}</b><div class="mut">sorumlularda</div></div></div>
   <div class="mut" style="margin:-4px 0 10px;text-align:center">Gelen ${gelen} · satılan ${say(sat)} · sahada ${say(el)} · depoda ${say(M.depo)}${fire?` · kayıp (dernek) ${fire}`:''}${say(M.toplam?.cikis)?` · depodan çıkan ${say(M.toplam.cikis)}`:''}</div>
   <table><tr><th>Satılan</th>${KAT.map(k=>`<th>${esc(k.ad)}</th>`).join('')}</tr><tr><td>Adet</td>${KAT.map(k=>`<td><b>${sat[k.id]}</b></td>`).join('')}</tr><tr><td>Sahada</td>${KAT.map(k=>`<td>${el[k.id]}</td>`).join('')}</tr></table>
-  <details><summary>Dağıtıcı tablosu</summary><div style="overflow-x:auto"><table style="min-width:440px"><tr><th>Sorumlu</th><th>Aldı</th><th>Sattı</th><th>Elinde</th><th>Satış</th><th>Ödedi</th><th>Kalan</th></tr>
+  <details class="yalniz-dar"><summary>Dağıtıcı tablosu</summary><div style="overflow-x:auto"><table style="min-width:440px"><tr><th>Sorumlu</th><th>Aldı</th><th>Sattı</th><th>Elinde</th><th>Satış</th><th>Ödedi</th><th>Kalan</th></tr>
    ${ss.map(s=>{const h=s.hesap;return `<tr class="${s.aktif?'':'soluk'}"><td>${esc(s.ad)}</td><td>${say(h.al)}</td><td>${say(h.sat)}</td><td>${say(h.el)}</td><td>${TL(+h.satis_tl+ +h.duzeltme_tl)}</td><td>${TL(h.odenen)}</td><td class="${+h.bakiye>0?'red':''}">${TL(h.bakiye)}</td></tr>`}).join('')}
    <tr><td><b>Toplam</b></td><td><b>${ss.reduce((t,s)=>t+say(s.hesap.al),0)}</b></td><td><b>${say(sat)}</b></td><td><b>${say(el)}</b></td><td><b>${TL(satis)}</b></td><td><b>${TL(ode)}</b></td><td><b>${TL(satis-ode)}</b></td></tr></table></div>
    <button class="b" style="margin-top:8px" onclick="csvIndir()">Tabloyu indir (Excel/CSV)</button></details>`;
+}
+// geniş ekran: sorumlular tıklanabilir tablo (dar ekranda kart listesi kalır)
+function sorumluTablo(ss){
+  const sat=say,T_=f=>ss.reduce((t,s)=>t+f(s.hesap),0);
+  return `<table class="ttab yalniz-genis"><tr><th>Sorumlu</th><th>Aldı</th><th>Sattı</th><th>Elinde</th><th>Satış</th><th>Ödedi</th><th>Kalan</th><th>Son sayım</th></tr>
+  ${ss.map(s=>{const h=s.hesap,b=+h.bakiye;return `<tr class="tik ${s.aktif?'':'soluk'}" onclick="detay('${s.id}')"><td><b>${esc(s.ad)}</b>${s.merkez_stant?'<span class="etiket">merkez stantı</span>':''}${s.aktif?'':'<span class="etiket">pasif</span>'}${s.bolge?`<small>${esc(s.bolge)}</small>`:''}</td>
+   <td>${sat(h.al)}</td><td>${sat(h.sat)}</td><td>${sat(h.el)}</td><td>${TL(+h.satis_tl+ +h.duzeltme_tl)}</td><td>${TL(h.odenen)}</td><td class="${b>0?'red':b<0?'grn':'mut'}"><b>${b<0?'alacaklı '+TL(-b):TL(b)}</b></td>
+   <td class="${h.gecen_gun===null||h.gecen_gun>7?'amb':'mut'}">${h.gecen_gun===null?'yok':h.gecen_gun+' gün önce'}</td></tr>`}).join('')}
+  <tr><td><b>Toplam</b></td><td><b>${T_(h=>sat(h.al))}</b></td><td><b>${T_(h=>sat(h.sat))}</b></td><td><b>${T_(h=>sat(h.el))}</b></td><td><b>${TL(T_(h=>+h.satis_tl+ +h.duzeltme_tl))}</b></td><td><b>${TL(T_(h=>+h.odenen))}</b></td><td><b>${TL(T_(h=>Math.max(0,+h.bakiye)))}</b></td><td></td></tr></table>
+  <button class="sm yalniz-genis" style="margin-top:4px" onclick="csvIndir()">Tabloyu indir (Excel/CSV)</button>`;
 }
 function csvIndir(){
   const sat=s=>[s.ad,s.bolge||'',s.tel||'',...KAT.flatMap(k=>[s.hesap.al[k.id],s.hesap.sat[k.id],s.hesap.el[k.id]]),+s.hesap.satis_tl+ +s.hesap.duzeltme_tl,s.hesap.odenen,s.hesap.bakiye,s.aktif?'aktif':'pasif'];
@@ -366,13 +399,17 @@ function detay(sid){
   dc.innerHTML=`<div class="row"><div><b style="font-size:20px">${esc(s.ad)}</b><div class="mut">${esc(s.bolge||'')}${s.tel?' · '+esc(s.tel):''}${s.aktif?'':' · pasif'}</div></div><button class="lnk" onclick="dlg.close()">Kapat</button></div>
   <div style="text-align:center;padding:16px 0 6px"><div class="${b>0?'red':'grn'}" style="font-size:42px;font-weight:700">${b<0?TL(-b):TL(b)}</div><div class="mut">${b<0?'alacaklı (fazla ödedi)':'ödenecek'} · satış ${TL(h.satis_tl)}${+h.duzeltme_tl?` ${+h.duzeltme_tl>0?'+':'−'} düzeltme ${TL(Math.abs(h.duzeltme_tl))}`:''} − ödenen ${TL(h.odenen)}</div></div>
   <table><tr><th></th><th>Aldı</th><th>Sattı</th><th>Elinde</th></tr>${KAT.map(k=>`<tr><td>${esc(k.ad)}</td><td>${h.al[k.id]}</td><td>${h.sat[k.id]}</td><td><b>${h.el[k.id]}</b></td></tr>`).join('')}</table>
-  <div class="row" style="gap:8px;margin-top:14px"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Alınan para ₺" style="margin:0"><select class="t" id="ty" style="margin:0;width:auto"><option value="elden">Elden</option><option value="iban">IBAN</option><option value="diger">Diğer</option></select></div>
+  <h2 class="grup">Para</h2>
+  <div class="row" style="gap:8px;margin-top:8px"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Alınan para ₺" style="margin:0"><select class="t" id="ty" style="margin:0;width:auto"><option value="elden">Elden</option><option value="iban">IBAN</option><option value="diger">Diğer</option></select></div>
   <button class="b p" id="ob" style="margin-top:8px" onclick="odeme('${sid}')">Ödeme al</button>
   <div class="err" id="er"></div>
-  <div class="uc"><button class="b" onclick="verForm('${sid}')">Kitap ver</button><button class="b" onclick="mAdetForm('${sid}','iade')">İade aldım</button>
-   <button class="b" onclick="mAdetForm('${sid}','sayim')">Sayım gir</button><button class="b" onclick="mAdetForm('${sid}','fire')">Kayıp / hasar</button>
-   <button class="b" onclick="mAdetForm('${sid}','aktarim')">Başkasına aktar</button><button class="b" onclick="duzeltmeForm('${sid}')">Tutar düzelt</button>
-   <a class="b" target="_blank" href="${wa(linkMsj)}">Linki gönder</a><a class="b" target="_blank" href="${wa(hatirlat)}">Hatırlat</a></div>
+  <button class="lnk" style="padding:4px 0" onclick="duzeltmeForm('${sid}')">Tutar düzelt (indirim ya da özel durum)</button>
+  <h2 class="grup">Kitap</h2>
+  <div class="uc"><button class="b" onclick="verForm('${sid}')">Kitap ver</button><button class="b" onclick="mAdetForm('${sid}','sayim')">Sayım gir</button>
+   <button class="b" onclick="mAdetForm('${sid}','iade')">İade aldım</button><button class="b" onclick="mAdetForm('${sid}','fire')">Kayıp / hasar</button>
+   <button class="b" onclick="mAdetForm('${sid}','aktarim')">Başkasına aktar</button></div>
+  <h2 class="grup">WhatsApp</h2>
+  <div class="uc"><a class="b" target="_blank" href="${wa(linkMsj)}">Linki gönder</a><a class="b" target="_blank" href="${wa(hatirlat)}">Hatırlat</a></div>
   <details><summary>Geçmiş</summary>${gec.map(x=>gecmisSatir(x,x.tur==='aktarim'?(x.hedef_id===sid?'gelen: '+kad(x.sorumlu_id):'giden: '+kad(x.hedef_id)):'','iptalForm')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
   <details><summary>Ayarlar</summary>
    <div class="uc" style="margin-top:0"><button class="b" onclick="navigator.clipboard.writeText('${linkAdresi(s)}').then(()=>bildir('Link kopyalandı'))">Linki kopyala</button><button class="b" onclick="kisiForm(kisi('${sid}'))">Bilgileri düzenle</button>

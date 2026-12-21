@@ -255,18 +255,23 @@ main.sor .note{margin-top:20px}
 /* geçmiş listesi */
 .gg-b{position:sticky;top:-20px;z-index:1;background:var(--kart);font-size:12px;font-weight:600;color:var(--mut);padding:12px 0 6px;text-transform:uppercase;letter-spacing:.05em}
 .gs{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
-.gs-ik{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sec);color:var(--acc)}
+.gs-ik{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;line-height:0;background:var(--sec);color:var(--acc)}
 .gs-ik.p{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}.gs-ik.u{background:color-mix(in srgb,var(--amb) 14%,transparent);color:var(--amb)}
 .gs-o{min-width:0}.gs-1{line-height:1.3}.gs-1 .pill{font-size:11px;padding:1px 7px;margin-left:2px}
 .gs small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .gs-s{text-align:right;white-space:nowrap}.gs-s b{font-size:14px}
-.gs-ip{padding:2px 0 0;font-size:12px}@media(hover:hover) and (pointer:fine){.gs .gs-ip{opacity:0}.gs:hover .gs-ip,.gs .gs-ip:focus{opacity:1}}main.sor .gg-b{background:var(--bg);top:0}
+.gs-ip{padding:2px 0 0;font-size:12px}@media(hover:hover) and (pointer:fine){.gs-s{position:relative}.gs .gs-ip{opacity:0;position:absolute;right:0;top:100%}.gs:hover .gs-ip,.gs .gs-ip:focus{opacity:1}}main.sor .gg-b{background:var(--bg);top:0}
 .gs.kapali .gs-o,.gs.kapali .gs-s{opacity:.55}.gs.kapali .gs-s b{text-decoration:line-through}
 .pill.sil{color:var(--mut);background:var(--ln)}
 details.gd>summary{border-top:1px solid var(--ln);margin-top:12px}
 .fil{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;scrollbar-width:none}
 .fil button{flex:none;border:1px solid var(--ln2);background:none;color:var(--tx);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
 .fil button span{color:var(--mut);font-weight:500;margin-left:2px}.fil button.on{background:var(--tx);color:var(--on);border-color:var(--tx)}.fil button.on span{color:inherit;opacity:.7}
+
+.logolar{display:inline-flex;align-items:center;gap:10px}.logolar .logo{width:70px;height:37px}
+.lay{width:1px;height:24px;background:var(--ln2);display:block}
+.atik{height:37px;width:auto;display:block}[data-tema=koyu] .atik{filter:brightness(1.6) saturate(1.1)}
+.giris .logolar{gap:18px}.giris .logolar .logo{width:150px;height:79px}.giris .atik{height:79px}.giris .lay{height:56px}
 </style>
 </head>
 <body>
@@ -333,7 +338,7 @@ function cikis(ciz_=true){tok=yenile=null;sessionStorage.removeItem('ktTok');loc
 function temaDegis(){const t=document.documentElement.dataset.tema==='koyu'?'acik':'koyu';
   document.documentElement.dataset.tema=t;localStorage.setItem('ufkaTema',t);ciz()}
 const temaBtn=()=>`<button class="ikon" onclick="temaDegis()" aria-label="Tema">${document.documentElement.dataset.tema==='koyu'?'☀':'☾'}</button>`;
-const ust=(etiket='',sag='')=>`<div class="top"><div class="row" style="gap:10px"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><span class="mut">${etiket}</span></div><div class="row" style="gap:8px">${temaBtn()}${sag}</div></div>`;
+const ust=(etiket='',sag='')=>`<div class="top"><div class="row" style="gap:10px"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span><span class="mut">${etiket}</span></div><div class="row" style="gap:8px">${temaBtn()}${sag}</div></div>`;
 const kitaplar=(sayi,renk=()=>'')=>`<div class="kitaplar">${KAT.map(k=>`<div class="kitap"><img src="${img(k)}" alt="${esc(k.kitap)}" onerror="this.style.visibility='hidden'"><b class="${renk(k)}">${sayi?.[k.id]??0}</b><span>${esc(k.ad)}</span></div>`).join('')}</div>`;
 const kSatir=(k,alt,sag)=>`<div class="k"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(k.ad)}</b><small>${alt}</small></div>${sag}</div>`;
 const step=(id,v)=>`<div class="step"><button onclick="ad('${id}',-1)">−</button><input id="${id}" type="number" inputmode="numeric" min="0" value="${v}"><button onclick="ad('${id}',1)">+</button></div>`;
@@ -354,7 +359,8 @@ dlg.addEventListener('close',()=>{if(satisAcik){satisAcik=false;satisOto()}if(be
 let bekleyenCiz=false;
 
 // geçmiş: güne göre gruplu, her satırda simge + ne oldu + kim + miktar; iptal/red soluk, bekleyen turuncu etiketli
-const GS={giris:['＋','k'],cikis:['−','k'],siparis:['?','k'],teslim:['✓','k'],sayim:['#','k'],iade:['↩','k'],fire:['!','u'],aktarim:['⇄','k'],odeme:['₺','p'],duzeltme:['±','p']};
+const SV=d=>`<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const GS={giris:[SV('<path d="M8 2v9M4 7l4 4 4-4M3 14h10"/>'),'k'],cikis:[SV('<path d="M8 11V2M4 6l4-4 4 4M3 14h10"/>'),'k'],siparis:[SV('<path d="M3 5h10l-1 9H4z"/><path d="M6 5V4a2 2 0 0 1 4 0v1"/>'),'k'],teslim:[SV('<path d="M3 8.5l3 3 7-7"/>'),'k'],sayim:[SV('<path d="M4 3h8v11H4zM6.5 6.5h3M6.5 9.5h3"/>'),'k'],iade:[SV('<path d="M6 4L3 7l3 3"/><path d="M3 7h6a4 4 0 0 1 0 8H7"/>'),'k'],fire:[SV('<path d="M8 4v5M8 12v.01"/>'),'u'],aktarim:[SV('<path d="M3 5h10M10 2l3 3-3 3M13 11H3M6 8l-3 3 3 3"/>'),'k'],odeme:[SV('<rect x="2" y="4" width="12" height="8" rx="1.5"/><circle cx="8" cy="8" r="1.6"/>'),'p'],duzeltme:[SV('<path d="M8 3v6M5 6h6M5 13h6"/>'),'p']};
 function gunAd(s){const d=new Date(s),b=new Date();b.setHours(0,0,0,0);const g=Math.round((b-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   return g===0?'Bugün':g===1?'Dün':d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}
 function gecmisListe(liste,kimFn,iptalFn){
@@ -393,7 +399,7 @@ async function ciz(){
   if(r.startsWith('m/')){if(YT!==r.slice(2)){YT=r.slice(2);M=null}return merkezCiz()}
   if(r==='merkez'){if(YT){YT=null;M=null}return merkezCiz()}
   app.innerHTML=`<div class="row" style="justify-content:flex-end;height:48px">${temaBtn()}</div>
-  <div class="giris"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span>
+  <div class="giris"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span>
   <p class="mut">Kitap takip<br>Bölge sorumlusuysan merkezin sana gönderdiği kişisel linki aç.</p></div>
   <a class="b" href="#merkez">Merkez girişi</a>`;
 }
@@ -567,7 +573,7 @@ function csvIndir(){
 }
 function girisCiz(){
   app.innerHTML=`<div class="row" style="justify-content:flex-end;height:48px">${temaBtn()}</div>
-  <div class="giris" style="padding-bottom:10px"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><p class="mut">Merkez girişi</p></div>
+  <div class="giris" style="padding-bottom:10px"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span><p class="mut">Merkez girişi</p></div>
   <input class="t" id="em" type="email" autocomplete="username" placeholder="E-posta"><input class="t" id="pw" type="password" autocomplete="current-password" placeholder="Parola" onkeydown="if(event.key==='Enter')girisYap()">
   <div class="err" id="ger"></div><button class="b p" id="gb" onclick="girisYap()">Giriş</button>
   <p class="mut" style="font-size:13px;text-align:center">ATİK yönetim hesabınla gir.</p>`;

@@ -251,6 +251,22 @@ main.sor .note{margin-top:20px}
 .kd-bb{display:block;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
 .kd-od{display:grid;grid-template-columns:1fr auto auto;gap:6px}.kd-od .t{margin:0;padding:8px 10px;border-radius:10px}.kd-od .sm{min-height:40px}
 .kd-is{display:flex;flex-wrap:wrap;gap:6px}.kd-is .sm{min-height:34px;padding:4px 12px;font-size:13px;border-radius:8px;border-width:1px;text-decoration:none}
+
+/* geçmiş listesi */
+.gg-b{position:sticky;top:-20px;z-index:1;background:var(--kart);font-size:12px;font-weight:600;color:var(--mut);padding:12px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.gs{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
+.gs-ik{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sec);color:var(--acc)}
+.gs-ik.p{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}.gs-ik.u{background:color-mix(in srgb,var(--amb) 14%,transparent);color:var(--amb)}
+.gs-o{min-width:0}.gs-1{line-height:1.3}.gs-1 .pill{font-size:11px;padding:1px 7px;margin-left:2px}
+.gs small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.gs-s{text-align:right;white-space:nowrap}.gs-s b{font-size:14px}
+.gs-ip{padding:2px 0 0;font-size:12px}@media(hover:hover) and (pointer:fine){.gs .gs-ip{opacity:0}.gs:hover .gs-ip,.gs .gs-ip:focus{opacity:1}}main.sor .gg-b{background:var(--bg);top:0}
+.gs.kapali .gs-o,.gs.kapali .gs-s{opacity:.55}.gs.kapali .gs-s b{text-decoration:line-through}
+.pill.sil{color:var(--mut);background:var(--ln)}
+details.gd>summary{border-top:1px solid var(--ln);margin-top:12px}
+.fil{display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;scrollbar-width:none}
+.fil button{flex:none;border:1px solid var(--ln2);background:none;color:var(--tx);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.fil button span{color:var(--mut);font-weight:500;margin-left:2px}.fil button.on{background:var(--tx);color:var(--on);border-color:var(--tx)}.fil button.on span{color:inherit;opacity:.7}
 </style>
 </head>
 <body>
@@ -271,6 +287,9 @@ const _S=[
  {id:'c',ad:'Ali Demir',bolge:'Esenyurt',tel:'05553334455',token:'c',aktif:true,merkez_stant:false,hesap:_h(_g(40,30,30,10),_g(12,8,9,4),9500,0,5)},
  {id:'d',ad:'Yusuf Şahin',bolge:'Küçükçekmece',tel:'05554445566',token:'d',aktif:true,merkez_stant:false,hesap:{..._h(_g(30,20,0,10),_g(30,20,0,10),0,0,null),gecen_gun:null,son_sayim:null}},
  {id:'e',ad:'Zeynep Arslan',bolge:'Avcılar',tel:null,token:'e',aktif:true,merkez_stant:false,hesap:_h(_g(40,30,20,20),_g(10,10,4,6),6000,0,1)},
+{id:'f',ad:'Fatma Koç',bolge:'Esenyurt',tel:null,token:'f',aktif:true,merkez_stant:false,hesap:_h(_g(30,30,10,10),_g(6,8,2,3),3600,0,4)},
+{id:'g',ad:'Hasan Öztürk',bolge:'Silivri',tel:null,token:'g',aktif:true,merkez_stant:false,hesap:_h(_g(20,20,20,0),_g(8,6,9,0),1800,0,9)},
+{id:'e',ad:'Zeynep Arslan',bolge:'Avcılar',tel:null,token:'e',aktif:true,merkez_stant:false,hesap:_h(_g(40,30,20,20),_g(10,10,4,6),6000,0,1)},
 {id:'f',ad:'Fatma Koç',bolge:'Esenyurt',tel:null,token:'f',aktif:true,merkez_stant:false,hesap:_h(_g(30,30,10,10),_g(6,8,2,3),3600,0,4)},
 {id:'g',ad:'Hasan Öztürk',bolge:'Silivri',tel:null,token:'g',aktif:true,merkez_stant:false,hesap:_h(_g(20,20,20,0),_g(8,6,9,0),1800,0,9)},
 {id:'e',ad:'Zeynep Arslan',bolge:'Avcılar',tel:null,token:'e',aktif:true,merkez_stant:false,hesap:_h(_g(40,30,20,20),_g(10,10,4,6),6000,0,1)},
@@ -377,11 +396,33 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{if(satisAcik){satisAcik=false;satisOto()}if(bekleyenCiz){bekleyenCiz=false;ciz()}});
 let bekleyenCiz=false;
 
+// geçmiş: güne göre gruplu, her satırda simge + ne oldu + kim + miktar; iptal/red soluk, bekleyen turuncu etiketli
+const GS={giris:['＋','k'],cikis:['−','k'],siparis:['?','k'],teslim:['✓','k'],sayim:['#','k'],iade:['↩','k'],fire:['!','u'],aktarim:['⇄','k'],odeme:['₺','p'],duzeltme:['±','p']};
+function gunAd(s){const d=new Date(s),b=new Date();b.setHours(0,0,0,0);const g=Math.round((b-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return g===0?'Bugün':g===1?'Dün':d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}
+function gecmisListe(liste,kimFn,iptalFn){
+  if(!liste.length)return '<p class="mut" style="text-align:center;padding:16px 0">Kayıt yok</p>';
+  let son='',o='';for(const x of liste){const g=gunAd(x.tarih||x.olusturma);if(g!==son){if(son)o+='</div>';o+=`<div class="gg"><div class="gg-b">${g}</div>`;son=g}o+=gecmisSatir(x,kimFn?kimFn(x):'',iptalFn)}
+  return o+'</div>';
+}
 function gecmisSatir(x,kimde,iptalFn){
-  const ne=x.tur==='odeme'?TL(x.tutar)+(x.yontem?' · '+YON[x.yontem]:''):x.tur==='duzeltme'?(x.tutar>0?'+':'')+TL(x.tutar):yaz(x.adet);
-  const d=x.durum==='bekliyor'?' · bekliyor':x.durum==='red'?' · reddedildi':x.durum==='iptal'?' · iptal':'';
-  const fire=x.tur==='fire'&&x.fire_odeyen?` · ${x.fire_odeyen==='dernek'?'dernek karşıladı':'sorumlu öder'}`:'';
-  return `<div class="h ${x.durum==='iptal'||x.durum==='red'?'soluk':''}"><span>${AD[x.tur]}${kimde?' · '+esc(kimde):''}<br><span class="mut">${ne}${fire}${d}${x.aciklama?' · '+esc(x.aciklama):''}${x.iptal_neden?' · neden: '+esc(x.iptal_neden):''}</span>${iptalFn&&['onayli','bekliyor'].includes(x.durum)&&!(x.tur==='siparis'&&x.durum==='onayli')?`<br><button class="lnk" style="padding:4px 0 0" onclick="${iptalFn}(${x.id})">iptal et</button>`:''}</span><span class="mut">${trT(x.tarih||x.olusturma)}</span></div>`;
+  const [ik,ts]=GS[x.tur]||['·','k'],para=x.tur==='odeme'||x.tur==='duzeltme',kapali=x.durum==='iptal'||x.durum==='red';
+  const mik=para?`<b class="${x.tur==='odeme'&&!kapali?'grn':''}">${x.tur==='duzeltme'&&x.tutar>0?'+':''}${TL(x.tutar)}</b>`:say(x.adet)?`<b>${say(x.adet)}</b> <span class="mut">kitap</span>`:'';
+  const alt=[para?(x.yontem?YON[x.yontem]:''):yaz(x.adet),x.tur==='fire'&&x.fire_odeyen?(x.fire_odeyen==='dernek'?'dernek karşıladı':'sorumlu öder'):'',x.aciklama?'“'+esc(x.aciklama)+'”':'',x.iptal_neden?'neden: '+esc(x.iptal_neden):''].filter(Boolean).join(' · ');
+  const et=x.durum==='bekliyor'?'<span class="pill">bekliyor</span>':x.durum==='red'?'<span class="pill sil">reddedildi</span>':x.durum==='iptal'?'<span class="pill sil">iptal</span>':'';
+  const ipt=iptalFn&&['onayli','bekliyor'].includes(x.durum)&&!(x.tur==='siparis'&&x.durum==='onayli')?`<button class="lnk gs-ip" onclick="${iptalFn}(${x.id})">iptal et</button>`:'';
+  return `<div class="gs ${kapali?'kapali':''}"><span class="gs-ik ${ts}">${ik}</span><div class="gs-o"><div class="gs-1"><b>${AD[x.tur]}</b>${kimde?`<span class="mut"> · ${esc(kimde)}</span>`:''} ${et}</div>${alt?`<small>${alt}</small>`:''}</div>
+   <div class="gs-s">${mik}<small>${new Date(x.tarih||x.olusturma).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small>${ipt}</div></div>`;
+}
+// merkez: tüm hareketler penceresi, filtreli
+let hFil='hep';
+function hareketlerAc(f){if(f)hFil=f;
+  const F={hep:['Tümü',()=>true],kitap:['Kitap',x=>!['odeme','duzeltme'].includes(x.tur)],para:['Para',x=>['odeme','duzeltme'].includes(x.tur)],bek:['Bekleyen',x=>x.durum==='bekliyor'],ipt:['İptal / red',x=>x.durum==='iptal'||x.durum==='red']};
+  const l=M.hareket.filter(F[hFil][1]).slice(0,300);
+  dc.innerHTML=`<div class="row"><b style="font-size:20px">Tüm hareketler</b><button class="lnk" onclick="dlg.close()">Kapat</button></div>
+  <div class="fil">${Object.entries(F).map(([k,[a,fn]])=>`<button class="${k===hFil?'on':''}" onclick="hareketlerAc('${k}')">${a} <span>${M.hareket.filter(fn).length}</span></button>`).join('')}</div>
+  ${gecmisListe(l,x=>x.sorumlu_id?kad(x.sorumlu_id)+(x.hedef_id?' → '+kad(x.hedef_id):''):'merkez','iptalForm')}`;
+  acikKisi=null;if(!dlg.open)dlg.showModal();
 }
 
 // ================= YÖNLENDİRME =================
@@ -433,7 +474,7 @@ async function sorumluCiz(t){
   <details class="dd" ${digerAcik?'open':''} ontoggle="digerAcik=this.open"><summary><span>Diğer işler</span>${CHEV}</summary>
   <div class="grp">${ISLER.map(([t,a,d])=>`<button class="gr ga" onclick="${t==='sayim'?'sayim()':`iste('${t}')`}"><div><b>${a}</b><small>${d}</small></div>${CHEV}</button>`).join('')}</div></details>
   </div></div>
-  <details><summary>Geçmiş</summary>${S.hareket.map(x=>gecmisSatir(x,x.tur==='aktarim'?(x.yon==='gelen'?'gelen: ':'giden: ')+x.karsi:'')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
+  <details class="gd"><summary>Geçmiş (${S.hareket.length})</summary>${gecmisListe(S.hareket,x=>x.tur==='aktarim'?(x.yon==='gelen'?'gelen: ':'giden: ')+x.karsi:'')}</details>
   <p class="mut" style="text-align:center;font-size:13px;margin-top:24px">Bu link sana özel; kimseyle paylaşma.</p>
   ${say(h.el)?`<div class="altbar">${n?`<button class="b p" id="sk" onclick="satisKaydet()"><span>Günü kapat</span><span class="ek">${n} kitap · ${TL(tl)}</span></button>`:'<p>Sattıkça kitabın kartına bas. Gün sonunda buradan kapat.</p>'}</div>`:''}`;
 }
@@ -503,7 +544,7 @@ async function merkezCiz(){
    <aside class="db-yan">
     ${isCiz(bek,'yalniz-genis')}
     <section class="db-kart"><div class="db-bas"><h2>Son hareketler</h2></div>${M.hareket.filter(x=>x.durum!=='bekliyor').slice(0,8).map(x=>`<div class="sh"><span class="sh-n ${x.tur==='odeme'?'grn':''}">${x.tur==='odeme'||x.tur==='duzeltme'?TL(x.tutar):say(x.adet)||''}</span><div><b>${AD[x.tur]}</b>${x.sorumlu_id?' · '+esc(kad(x.sorumlu_id)):''}${x.durum==='iptal'||x.durum==='red'?' <span class="etiket">'+(x.durum==='red'?'reddedildi':'iptal')+'</span>':''}<small>${trTS(x.tarih||x.olusturma)}</small></div></div>`).join('')||'<p class="mut">Henüz hareket yok.</p>'}
-     <details><summary>Tüm hareketler</summary>${M.hareket.slice(0,200).map(x=>gecmisSatir(x,x.sorumlu_id?kad(x.sorumlu_id)+(x.hedef_id?' → '+kad(x.hedef_id):''):'','iptalForm')).join('')||'<p class="mut">Kayıt yok</p>'}</details></section>
+     <button class="sm" style="width:100%;margin-top:10px" onclick="hareketlerAc('hep')">Tüm hareketler (${M.hareket.length})</button></section>
    </aside>
   </div>
   <p class="mut" style="text-align:center;font-size:13px">Son güncelleme ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · 30 saniyede bir yenilenir</p>`;
@@ -625,7 +666,7 @@ function detay(sid){
    <div class="lej" style="margin:6px 0 0"><span><i class="nk"></i>Sattı</span><span><i class="nk b2"></i>Elinde</span></div></div>
   <div class="kd-blk"><span class="kd-bb">Ödeme al</span><div class="kd-od"><input class="t" id="tt" type="number" inputmode="numeric" placeholder="Tutar ₺" value="${b>0?Math.round(b):''}"><select class="t" id="ty"><option value="elden">Elden</option><option value="iban">IBAN</option><option value="diger">Diğer</option></select><button class="sm p" id="ob" onclick="odeme('${sid}')">Kaydet</button></div><div class="err" id="er"></div></div>
   <div class="kd-blk"><span class="kd-bb">İşlemler</span><div class="kd-is"><button class="sm" onclick="verForm('${sid}')">Kitap ver</button><button class="sm" onclick="mAdetForm('${sid}','iade')">İade aldım</button><button class="sm" onclick="mAdetForm('${sid}','sayim')">Sayım gir</button><button class="sm" onclick="mAdetForm('${sid}','fire')">Kayıp / hasar</button><button class="sm" onclick="mAdetForm('${sid}','aktarim')">Başkasına aktar</button><button class="sm" onclick="duzeltmeForm('${sid}')">Tutar düzelt</button><a class="sm" target="_blank" href="${wa(linkMsj)}">Linki WhatsApp'tan gönder</a></div></div>
-  <details><summary>Geçmiş (${gec.length})</summary>${gec.map(x=>gecmisSatir(x,x.tur==='aktarim'?(x.hedef_id===sid?'gelen: '+kad(x.sorumlu_id):'giden: '+kad(x.hedef_id)):'','iptalForm')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
+  <details class="gd"><summary>Geçmiş (${gec.length})</summary>${gecmisListe(gec,x=>x.tur==='aktarim'?(x.hedef_id===sid?'gelen: '+kad(x.sorumlu_id):'giden: '+kad(x.hedef_id)):'','iptalForm')}</details>
   <details><summary>Ayarlar</summary>
    <div class="uc" style="margin-top:0"><button class="b" onclick="navigator.clipboard.writeText('${linkAdresi(s)}').then(()=>bildir('Link kopyalandı'))">Linki kopyala</button><button class="b" onclick="kisiForm(kisi('${sid}'))">Bilgileri düzenle</button>
    <button class="b" onclick="yeniLink('${sid}')">Yeni link üret</button><button class="b" onclick="aktifDegis('${sid}')">${s.aktif?'Pasife al':'Tekrar aktif et'}</button></div>

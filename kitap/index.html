@@ -135,7 +135,7 @@ function hataMetni(e){const m=String(e?.message||e);
   if(k&&k[1]==='elde_yok')return `${kad}: elde o kadar kitap görünmüyor.`;
   if(k)return `Depoda yeterli ${kad} yok.`;
   const T={gecersiz_link:'Bu link geçersiz ya da kapatılmış. Merkezden yeni link iste.',adet_bos:'En az bir kitap yaz.',zaten_islendi:'Bu iş zaten işlenmiş, liste yenilendi.',
-    depo_eksiye_duser:'Bu iptal depoyu eksiye düşürür. Önce o kitapların teslimini iptal et.',sezon_kapali:'Şu an açık sezon yok.',gerekce_gerekli:'Gerekçe yaz.',
+    depo_eksiye_duser:'Bu iptal depoyu eksiye düşürür. Önce o kitapların teslimini iptal et.',hesap_eksiye_duser:'Bu iptal sorumlunun hesabını eksiye düşürür (sonrasında sayım ya da iade var). Önce sonraki kaydı iptal et ya da tutar düzelt.',sezon_kapali:'Şu an açık sezon yok.',gerekce_gerekli:'Gerekçe yaz.',
     fire_odeyen_gerekli:'Kaybı kimin karşılayacağını seç.',duzeltme_tutar_ve_gerekce:'Tutar ve gerekçe gerekli.',tutar_gerekli:'Tutarı yaz.',gecersiz_hedef:'Kitabı vereceğin kişiyi seç.',yetkisiz:'Oturum süresi doldu, tekrar giriş yap.'};
   for(const x in T)if(m.includes(x))return T[x];
   return m.includes('Failed to fetch')?'İnternet bağlantısı yok gibi. Tekrar dene.':m;

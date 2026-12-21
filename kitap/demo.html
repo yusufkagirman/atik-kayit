@@ -120,11 +120,11 @@ const _K=[{id:'ilk',ad:'İlkokul',kitap:'Aklımın Sarı Asistanı',fiyat:120},{
 const _h=(al,el,ode,duz=0,gun=3)=>{const sat={},t={};let tl=0;for(const k of _K){sat[k.id]=al[k.id]-el[k.id];tl+=sat[k.id]*k.fiyat}return{al,el,sat,satis_tl:tl,duzeltme_tl:duz,odenen:ode,bakiye:tl+duz-ode,gecen_gun:gun,son_sayim:'2026-12-18'}};
 const _g=(a,b,c,d)=>({ilk:a,orta:b,lise:c,yet:d});
 const _S=[
- {id:'a',ad:'Ahmet Yılmaz',bolge:'Avcılar',tel:'05551112233',token:'a',aktif:true,merkez_stant:false,hesap:_h(_g(80,40,30,20),_g(25,12,10,8),12000,-200,2)},
- {id:'b',ad:'Mehmet Kaya',bolge:'Beylikdüzü',tel:'05552223344',token:'b',aktif:true,merkez_stant:false,hesap:_h(_g(50,50,20,20),_g(30,22,15,6),9000,0,11)},
- {id:'c',ad:'Ali Demir',bolge:'Esenyurt',tel:'05553334455',token:'c',aktif:true,merkez_stant:false,hesap:_h(_g(40,30,30,10),_g(12,8,9,4),16500,0,5)},
+ {id:'a',ad:'Ahmet Yılmaz',bolge:'Avcılar',tel:'05551112233',token:'a',aktif:true,merkez_stant:false,hesap:_h(_g(80,40,30,20),_g(25,12,10,8),8000,-200,2)},
+ {id:'b',ad:'Mehmet Kaya',bolge:'Beylikdüzü',tel:'05552223344',token:'b',aktif:true,merkez_stant:false,hesap:_h(_g(50,50,20,20),_g(30,22,15,6),5000,0,11)},
+ {id:'c',ad:'Ali Demir',bolge:'Esenyurt',tel:'05553334455',token:'c',aktif:true,merkez_stant:false,hesap:_h(_g(40,30,30,10),_g(12,8,9,4),9500,0,5)},
  {id:'d',ad:'Yusuf Şahin',bolge:'Küçükçekmece',tel:'05554445566',token:'d',aktif:true,merkez_stant:false,hesap:{..._h(_g(30,20,0,10),_g(30,20,0,10),0,0,null),gecen_gun:null,son_sayim:null}},
- {id:'m',ad:'Merkez stantı',bolge:'',tel:null,token:'m',aktif:true,merkez_stant:true,hesap:_h(_g(20,20,20,20),_g(5,9,11,12),7350,0,1)}];
+ {id:'m',ad:'Merkez stantı',bolge:'',tel:null,token:'m',aktif:true,merkez_stant:true,hesap:_h(_g(20,20,20,20),_g(5,9,11,12),5160,0,1)}];
 const _M={sezon:{id:5,ad:'Yapay Zekâ ve İnsan',aktif:true},kategori:_K,depo:_g(280,240,200,140),
  toplam:{giris:_g(500,400,300,250),cikis:_g(0,0,0,0),fire_dernek:_g(0,2,0,0)},sorumlu:_S,
  hareket:[

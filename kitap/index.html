@@ -185,7 +185,7 @@ async function gonder(is){const d=$('fd');if(d?.disabled)return;if(d)d.disabled=
   try{await is();if(dlg.open&&d&&document.body.contains(d))dlg.close()}catch(e){if($('er'))$('er').textContent=hataMetni(e);else bildir(hataMetni(e),1)}
   if(d)d.disabled=false}
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>{if(bekleyenCiz){bekleyenCiz=false;ciz()}});
+dlg.addEventListener('close',()=>{if(satisAcik){satisAcik=false;satisOto()}if(bekleyenCiz){bekleyenCiz=false;ciz()}});
 let bekleyenCiz=false;
 
 function gecmisSatir(x,kimde,iptalFn){
@@ -215,6 +215,8 @@ let S=null,T=null;
 const sayacAnahtar=()=>'ktSayac:'+T;
 const sayacOku=()=>{const c=JSON.parse(localStorage.getItem(sayacAnahtar())||'null')||{};return Object.fromEntries(KAT.map(k=>[k.id,+c[k.id]||0]))};
 const sayacYaz=c=>localStorage.setItem(sayacAnahtar(),JSON.stringify(c));
+const ipucuAcik=()=>{try{return !localStorage.getItem('ktIpucu')}catch{return false}};
+function ipucuKapat(){try{localStorage.setItem('ktIpucu','1')}catch{}ciz()}
 async function sorumluCiz(t){
   T=t;
   if(!S){try{S=await rpc('kt_sorumlu_ozet',{t})}catch(e){app.innerHTML=`${ust()}<div class="giris"><p>${esc(hataMetni(e))}</p></div>`;return}}
@@ -226,7 +228,8 @@ async function sorumluCiz(t){
   ${kitaplar(h.el)}
   <button class="b p" onclick="satis()">Satış gir</button>
   <div class="two"><button class="b" onclick="iste('siparis')">Kitap iste</button><button class="b" onclick="iste('iade')">İade et</button></div>
-  <div class="two"><button class="b" onclick="iste('aktarim')">Başka sorumluya ver</button><button class="b" onclick="iste('fire')">Kayıp / hasar</button></div>
+  <details><summary>Diğer işlemler</summary><div class="two" style="margin-top:0"><button class="b" onclick="iste('aktarim')">Başka sorumluya ver</button><button class="b" onclick="iste('fire')">Kayıp / hasar</button></div></details>
+  ${ipucuAcik()?`<div class="note">İpucu: bu sayfayı telefonunun ana ekranına ekle, uygulama gibi tek dokunuşla açılsın (tarayıcı menüsü → Ana ekrana ekle). <button class="lnk" onclick="ipucuKapat()">Tamam</button></div>`:''}
   ${bek.map(x=>`<div class="note">⏳ ${x.tur==='aktarim'?(x.yon==='gelen'?esc(x.karsi)+' sana kitap veriyor':esc(x.karsi)+' için aktarımın'):AD[x.tur]} merkez onayında: ${yaz(x.adet)}${x.yon!=='gelen'?` <button class="lnk" onclick="geriCek(${x.id})">geri çek</button>`:''}</div>`).join('')}
   ${say(h.el)&&(h.gecen_gun===null||h.gecen_gun>7)?`<div class="note amb">${h.gecen_gun===null?'Henüz sayım yapmadın.':`Son sayım ${h.gecen_gun} gün önce.`} Elindekini saymak 30 saniye: <button class="lnk" onclick="sayim()">şimdi say</button></div>`:''}
   <details><summary>Geçmiş</summary>${S.hareket.map(x=>gecmisSatir(x,x.tur==='aktarim'?(x.yon==='gelen'?'gelen: ':'giden: ')+x.karsi:'')).join('')||'<p class="mut">Kayıt yok</p>'}</details>
@@ -236,14 +239,25 @@ async function sYenile(f,body){S=await rpc(f,{t:T,...body});KAT=S.kategori;bekle
 function satis(){
   const c=sayacOku();sayacYaz(c);
   dc.innerHTML=`<div class="row"><b style="font-size:20px">Satış gir</b><button class="lnk" onclick="dlg.close()">Kapat</button></div>
-  <p class="mut" style="margin-top:4px">Her sattığın kitapta + bas. Sayılar bu telefonda saklanır, internet gerekmez.</p>
+  <p class="mut" style="margin-top:4px">Her sattığın kitapta + bas. İnternet yoksa sayılar telefonda bekler; kapatınca internet varsa kendiliğinden kaydedilir.</p>
   ${KAT.map(k=>kSatir(k,`elinde <span id="e_${k.id}"></span><button class="lnk geri" id="g_${k.id}" onclick="art('${k.id}',-1)">geri al</button>`,
    `<div class="step"><span class="cnt" id="c_${k.id}"></span><button class="plus" id="p_${k.id}" aria-label="${esc(k.ad)} sattım" onclick="art('${k.id}',1)">+</button></div>`)).join('')}
   <div class="err" id="er"></div>
   <button class="b p" id="sk" style="margin-top:6px" onclick="satisKaydet()"></button>
   <p style="text-align:center;margin:8px 0 0"><button class="lnk" onclick="sayim()">Saymayı unuttum, elimde kalanı yazacağım</button></p>`;
-  satisGuncelle();
+  satisGuncelle();satisAcik=true;
   if(!dlg.open)dlg.showModal();
+}
+let satisAcik=false;
+// sayaçtaki satışları sayıma çevirip gönderir (elde kalan = son durum − sayaç)
+async function satisGonder(){
+  const o=await rpc('kt_sorumlu_ozet',{t:T});S=o;KAT=o.kategori;
+  const c=sayacOku(),a=Object.fromEntries(KAT.map(k=>[k.id,Math.max(0,S.hesap.el[k.id]-c[k.id])]));
+  await sYenile('kt_sorumlu_bildir',{p_tur:'sayim',p_adet:a});sayacYaz(bos());
+}
+async function satisOto(){
+  if(!T||!say(sayacOku())||navigator.onLine===false)return;
+  try{await satisGonder();bekleyenCiz=false;ciz();bildir('Satışın kaydedildi')}catch(e){bildir('Satış kaydedilemedi, sayılar telefonda duruyor: '+hataMetni(e),1)}
 }
 function satisGuncelle(){
   const c=sayacOku(),el=S.hesap.el,n=say(c),tl=KAT.reduce((s,k)=>s+c[k.id]*k.fiyat,0);
@@ -258,9 +272,7 @@ function art(k,d){const c=sayacOku(),kalan=S.hesap.el[k]-c[k];
   $('c_'+k).animate?.([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'})}
 async function satisKaydet(){
   if(sk.disabled)return;sk.disabled=true;
-  try{await rpc('kt_sorumlu_ozet',{t:T}).then(o=>{S=o;KAT=o.kategori});
-    const c=sayacOku(),a=Object.fromEntries(KAT.map(k=>[k.id,Math.max(0,S.hesap.el[k.id]-c[k.id])]));
-    await sYenile('kt_sorumlu_bildir',{p_tur:'sayim',p_adet:a});sayacYaz(bos());dlg.close();bildir('Satışın kaydedildi')}
+  try{await satisGonder();satisAcik=false;dlg.close();bildir('Satışın kaydedildi')}
   catch(e){$('er').textContent=hataMetni(e);sk.disabled=false}
 }
 function sayim(){const el=S.hesap.el;

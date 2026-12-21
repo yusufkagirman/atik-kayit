@@ -465,7 +465,7 @@ async function sorumluCiz(t){
   app.className='sor';
   app.innerHTML=`${ust(esc(S.sezon))}
   <header class="hd"><div><b>${esc(hitap(S.ben.ad,S.ben.cins))}</b><span>${esc(S.ben.bolge||'')}</span></div>
-   <div class="hd-r"><b class="${b>0?'red':'grn'}">${b?TL(Math.abs(b)):'Borç yok'}</b><span>${b>0?'merkeze ödenecek':b<0?'fazla ödediğiniz':'hesabınız kapalı'}</span></div></header>
+   <div class="hd-r"><b class="${b>0?'red':'grn'}">${b?TL(Math.abs(b)):'Borç yok'}</b><span>${b>0?'merkeze teslim edilecek para':b<0?'fazla ödediğiniz':'hesabınız kapalı'}</span></div></header>
   ${say(h.el)?`<div class="gh"><span>Elinizdeki kitaplar</span><span>${say(h.el)-n} kitap</span></div>
   <div class="tiles">${KAT.map(k=>{const a=c[k.id],kal=h.el[k.id]-a;return `<div class="tile"><button class="tb" ${kal<=0?'disabled':''} onclick="art('${k.id}',1)" aria-label="${esc(k.ad)}: bir satış ekle"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><span class="tn" id="n_${k.id}">${kal}</span><span class="ta">${esc(k.ad)}</span><span class="tar" aria-hidden="true">${kal<=0?'Bitti':'+ Sattım'}</span></button>${a?`<span class="tbug">+${a}</span><button class="tgeri" onclick="art('${k.id}',-1)" aria-label="${esc(k.ad)}: son satışı geri al">${GERI}</button>`:''}</div>`}).join('')}</div>`
   :`<div class="bos"><b>Elinizde kitap yok</b><p>Satışa başlamak için merkezden kitap isteyin.</p><button class="b p" onclick="iste('siparis')">Kitap iste</button></div>`}
@@ -532,7 +532,6 @@ function satisKutla(k,adet){
   const f=KAT.find(z=>z.id===k)?.fiyat||0,e=document.createElement('b');e.className='artis';e.textContent='+'+TL(f);e.style.cssText=`left:${x}px;top:${y}px`;kutKatman().append(e);
   e.animate([{transform:'translate(-50%,0) scale(.7)',opacity:0},{transform:'translate(-50%,-26px) scale(1.08)',opacity:1,offset:.3},{transform:'translate(-50%,-64px) scale(1)',opacity:0}],{duration:azHareket()?600:950,easing:'cubic-bezier(.23,1,.32,1)'}).onfinish=()=>e.remove();
   konfeti(x,y,14,70,750);
-  if([5,10,20,30,50,75,100].includes(adet))setTimeout(()=>bildir(`Tebrikler ${hitap(S.ben.ad,S.ben.cins)}! Bugün ${adet} kitap sattınız.`),250);
 }
 function gunKutla(n,tl){
   const W=innerWidth;for(let i=0;i<3;i++)setTimeout(()=>konfeti(W*(.2+.3*i),innerHeight*.35,40,Math.min(W*.35,220),1500),i*120);
@@ -545,7 +544,7 @@ function gunKutla(n,tl){
 // ilk girişte ekranın ilgili yerini vurgulayıp kısa kutularla anlatır; üstteki ? ile tekrar açılır
 const TUR={
  sor:[[null,()=>`Hoş geldiniz ${esc(hitap(S?.ben?.ad,S?.ben?.cins))}`,'Kitap satışlarınızı buradan takip edeceksiniz. Kısaca gösterelim.'],
-  ['.hd-r','Hesabınız','Merkeze ödenecek tutar burada görünür. Ödeme yaptığınızda merkez kaydeder, tutar düşer.'],
+  ['.hd-r','Teslim edilecek para','Sattığınız kitapların topladığınız parası burada birikir. Parayı merkeze teslim ettiğinizde merkez kaydeder ve tutar düşer.'],
   ['.tiles','Sattıkça basın','Bir kitap sattığınızda o kitabın kartına bir kez basın. Yanlış bastıysanız kartın köşesindeki geri okla düzeltebilirsiniz.'],
   ['.bos','Önce kitap isteyin','Elinizde kitap yok. “Kitap iste” ile merkezden isteyin; merkez verince burada görünür.'],
   ['.altbar','Günü kapatın','Gün sonunda buraya basın. O günkü satışlarınız merkeze iletilir.'],

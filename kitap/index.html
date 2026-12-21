@@ -305,13 +305,15 @@ dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-si
 .kut-kart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;background:var(--kart);color:var(--tx);border-radius:22px;padding:24px 32px;text-align:center;box-shadow:0 20px 60px #0004;min-width:290px;z-index:1}
 .kut-ik{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}.kut-kart b{display:block;font-size:20px;margin-top:10px}.kut-kart p{margin:6px 0 0;color:var(--mut);font-size:15px}.kut-kart strong{color:var(--tx)}.kut-kart span{display:block;font-size:26px;font-weight:800;color:var(--grn);margin-top:4px}
 .gs-n{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle;position:relative;top:-1px}.gs-n.n-p{background:var(--grn)}.gs-n.n-u{background:var(--amb)}.gs small{padding-left:16px}.gs .gs-ip{padding-left:0}
+#bil{inset:auto;margin:0;border:0;left:50%;bottom:max(18px,env(safe-area-inset-bottom));overflow:visible}#bil:not(:popover-open):not(.eski){display:none}
+.is-b .is-red{color:var(--red);font-size:13px;font-weight:600;text-decoration:none;padding:6px 0}.is-ara{flex:1}.is-b .sm.p{width:124px;justify-content:center}.is-b .sm{white-space:nowrap}.fil{flex-wrap:wrap;overflow:visible}
 </style>
 </head>
 <body>
 <main id="app"><div class="yuk">Yükleniyor…</div></main>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <dialog id="dlg2" class="onay"><form method="dialog"><b>Emin misiniz?</b><p></p><div class="row" style="justify-content:flex-end;gap:8px"><button class="sm" value="h">Vazgeç</button><button class="sm p" value="e">Evet</button></div></form></dialog>
-<div id="bil" class="bildirim" hidden></div>
+<div id="bil" class="bildirim" popover="manual"></div>
 <script src="../config.js"></script>
 <script>
 /* Ufka Yolculuk kitap takip.
@@ -330,7 +332,10 @@ const yaz=a=>KAT.filter(k=>+a?.[k.id]).map(k=>`${k.ad} ${a[k.id]}`).join(' · ')
 const AD={giris:'Merkeze geldi',cikis:'Depodan çıktı',siparis:'Kitap isteği',teslim:'Teslim aldı',sayim:'Sayım',odeme:'Ödeme',iade:'İade',fire:'Kayıp/hasar',aktarim:'Aktarım',duzeltme:'Tutar düzeltme'};
 const YON={elden:'elden',iban:'IBAN',diger:'diğer'};
 
-function bildir(m,hata){const b=$('bil');b.textContent=m;b.className='bildirim'+(hata?' hata':'');b.hidden=false;clearTimeout(b._t);b._t=setTimeout(()=>b.hidden=true,hata?6000:2600);b.onclick=()=>b.hidden=true}
+// bildirim üst katmanda (popover) açılır; böylece açık pencerelerin de önünde görünür
+function bildir(m,hata){const b=$('bil');b.textContent=m;b.className='bildirim'+(hata?' hata':'');
+  const ac=()=>{if(b.showPopover){try{b.hidePopover()}catch{}b.showPopover()}else b.hidden=false},kapa=()=>{if(b.hidePopover){try{b.hidePopover()}catch{}}else b.hidden=true};
+  ac();clearTimeout(b._t);b._t=setTimeout(kapa,hata?6000:2600);b.onclick=kapa}
 function hataMetni(e){const m=String(e?.message||e);
   const k=m.match(/(elde_yok|depoda_yok):(\w+)/);const kad=k&&(KAT.find(x=>x.id===k[2])?.ad||k[2]);
   if(k&&k[1]==='elde_yok')return `${kad}: elde o kadar kitap görünmüyor.`;
@@ -663,8 +668,8 @@ function isCiz(bek,sinif){
    <div class="row"><button class="is-ad" onclick="detay('${x.sorumlu_id}')">${esc(kad(x.sorumlu_id))}</button><time class="mut">${trTS(x.olusturma||x.tarih)}</time></div>
    <div class="mut">${ne(x)}: <b class="tx">${say(a)} kitap</b> <small>(${yaz(a)})</small></div>${x.aciklama?`<div class="mut"><i>“${esc(x.aciklama)}”</i></div>`:''}
    ${eksik?'<div class="red" style="font-size:13px">Depo yetmiyor; “Farklı adet” ile eldekini verebilirsiniz.</div>':''}
-   <div class="is-b">${x.tur==='fire'?`<button class="sm" onclick="karar(${x.id},true,'dernek')">Dernek karşılar</button><button class="sm p" onclick="karar(${x.id},true,'sorumlu')">Sorumlu öder</button>`
-    :`<button class="sm p" onclick="karar(${x.id},true)">${{siparis:'Verdim',iade:'Aldım'}[x.tur]||'Onayla'}</button>${x.tur==='siparis'?`<button class="sm" onclick="siparisVer(${x.id})">Farklı adet</button>`:''}`}<button class="sm tehlike" onclick="redForm(${x.id})">Reddet</button></div></div>`}).join('')
+   <div class="is-b"><button class="lnk is-red" onclick="redForm(${x.id})">Reddet</button><span class="is-ara"></span>${x.tur==='fire'?`<button class="sm" onclick="karar(${x.id},true,'dernek')">Dernek karşılar</button><button class="sm p" onclick="karar(${x.id},true,'sorumlu')">Sorumlu öder</button>`
+    :`${x.tur==='siparis'?`<button class="sm" onclick="siparisVer(${x.id})">Farklı adet</button>`:''}<button class="sm p" onclick="karar(${x.id},true)">${{siparis:'Verdim',iade:'Aldım'}[x.tur]||'Onayla'}</button>`}</div></div>`}).join('')
   :'<div class="is-bos"><b>✓ Her şey güncel</b><span class="mut">Sorumlulardan yeni istek gelince burada görünür.</span></div>'}</section>`;
 }
 // sorumlu tablosu: satır tıklanınca kişinin hesabı açılır; tahsilat çubuğu ödenen/satış

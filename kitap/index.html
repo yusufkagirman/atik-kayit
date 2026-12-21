@@ -308,6 +308,15 @@ dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-si
 #bil{inset:auto;margin:0;border:0;left:50%;bottom:max(18px,env(safe-area-inset-bottom));overflow:visible}#bil:not(:popover-open):not(.eski){display:none}
 .is-b .is-red{color:var(--red);font-size:13px;font-weight:600;text-decoration:none;padding:6px 0}.is-ara{flex:1}.is-b .sm.p{width:124px;justify-content:center}.is-b .sm{white-space:nowrap}.fil{flex-wrap:wrap;overflow:visible}
 #dc:focus{outline:none}
+
+.dikkat{background:color-mix(in srgb,var(--amb) 9%,var(--kart));border:1px solid color-mix(in srgb,var(--amb) 35%,transparent);border-radius:16px;padding:12px 16px;font-size:14px;display:grid;gap:6px}
+.dk-b{font-size:12px;font-weight:700;color:var(--amb);text-transform:uppercase;letter-spacing:.06em}
+.dk-a{padding:0;font-size:14px;color:var(--tx)}
+details.rap>summary{border:1px solid var(--ln);border-radius:16px;background:var(--kart);color:var(--tx);font-weight:600;padding:14px}
+details.rap[open]>summary{margin-bottom:16px}
+@media(min-width:760px){details.rap>summary{display:none}details.rap[open]>summary{margin:0}}
+.note.aksam{margin:0 0 12px;border-color:color-mix(in srgb,var(--acc) 40%,transparent);background:var(--sec)}
+.db-kpi em{font-style:normal;font-size:11px}
 </style>
 </head>
 <body>
@@ -473,6 +482,7 @@ async function sorumluCiz(t){
   app.innerHTML=`${ust(esc(S.sezon))}
   <header class="hd"><div><b>${esc(hitap(S.ben.ad,S.ben.cins))}</b><span>${esc(S.ben.bolge||'')}</span></div>
    <div class="hd-r"><b class="${b+tl>0?'red':'grn'}">${b+tl?TL(Math.abs(b+tl)):'Borç yok'}</b><span>${b+tl>0?'merkeze teslim edilecek para':b+tl<0?'fazla ödediğiniz':'hesabınız kapalı'}</span>${tl?`<span class="grn">bugünkü ${n} satış (+${TL(tl)}) dahil</span>`:''}</div></header>
+  ${n&&new Date().getHours()>=20?`<div class="note aksam">Bugünkü ${n} satışınızı kapatmayı unutmayın. <button class="lnk" onclick="satisKaydet()">Şimdi kapat</button></div>`:''}
   ${say(h.el)?`<div class="gh"><span>Elinizdeki kitaplar</span><span>${say(h.el)-n} kitap</span></div>
   <div class="tiles">${KAT.map(k=>{const a=c[k.id],kal=h.el[k.id]-a;return `<div class="tile"><button class="tb" ${kal<=0?'disabled':''} onclick="art('${k.id}',1)" aria-label="${esc(k.ad)}: bir satış ekle"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><span class="tn" id="n_${k.id}">${kal}</span><span class="ta">${esc(k.ad)}</span><span class="tar" aria-hidden="true">${kal<=0?'Bitti':'+ Sattım'}</span></button>${a?`<span class="tbug">+${a}</span><button class="tgeri" onclick="art('${k.id}',-1)" aria-label="${esc(k.ad)}: son satışı geri al">${GERI}</button>`:''}</div>`}).join('')}</div>`
   :`<div class="bos"><b>Elinizde kitap yok</b><p>Satışa başlamak için merkezden kitap isteyin.</p><button class="b p" onclick="iste('siparis')">Kitap iste</button></div>`}
@@ -609,26 +619,44 @@ async function merkezCiz(){
   const ss=M.sorumlu.filter(s=>s.aktif||say(s.hesap.el)||+s.hesap.bakiye).sort((a,b)=>(b.aktif-a.aktif)||(b.hesap.bakiye-a.hesap.bakiye));
   app.className='genis';
   app.innerHTML=`${ust('Merkez',(YT?'':`<button class="ikon" onclick="cikis()">Çıkış</button>`))}
-  <div class="db-ust"><div><h1 class="db-h1">Yönetim Paneli</h1><span class="mut">Ufka Yolculuk Kitap Takip Sistemi · ${ss.filter(s=>s.aktif).length} aktif sorumlu</span></div>
+  <div class="db-ust"><div><h1 class="db-h1">Yönetim Paneli</h1><span class="mut">${M.hitap?`Hoş geldiniz ${esc(M.hitap)} · `:''}Bugün ${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})} · ${ss.filter(s=>s.aktif).length} aktif sorumlu</span></div>
    <div class="db-eylem"><button class="sm p" onclick="girisForm()">+ Kitap geldi</button><button class="sm" onclick="kisiForm()">+ Sorumlu</button><button class="sm" onclick="ayarlarForm()">Ayarlar</button></div></div>
   ${kpiCiz()}
   <div class="db">
    <div class="db-ana">
-    ${isCiz(bek,'yalniz-dar')}
+    <div class="yalniz-dar" style="display:contents">${dikkatCiz()}</div>${isCiz(bek,'yalniz-dar')}
     <section class="db-kart"><div class="db-bas"><h2>Sorumlular</h2><button class="lnk" onclick="csvIndir()">Excel'e indir</button></div>${sorumluTablo(ss)}</section>
-    <div class="db-iki">
+    <details class="rap" ${innerWidth>=760?'open':''}><summary>Raporlar: kitaplar ve bölgeler</summary><div class="db-iki">
      <section class="db-kart"><div class="db-bas"><h2>Kitaplar</h2></div>${kitapGrafik()}</section>
      <section class="db-kart"><div class="db-bas"><h2>Bölgeler</h2></div>${bolgeGrafik(ss)}</section>
-    </div>
+    </div></details>
    </div>
    <aside class="db-yan">
-    ${isCiz(bek,'yalniz-genis')}
+    ${dikkatCiz().replace('class="dikkat"','class="dikkat yalniz-genis"')}${isCiz(bek,'yalniz-genis')}
     <section class="db-kart"><div class="db-bas"><h2>Son hareketler</h2></div>${M.hareket.filter(x=>x.durum!=='bekliyor').slice(0,8).map(x=>`<div class="sh"><span class="sh-n ${x.tur==='odeme'?'grn':''}">${x.tur==='odeme'||x.tur==='duzeltme'?TL(x.tutar):say(x.adet)||''}</span><div><b>${AD[x.tur]}</b>${x.sorumlu_id?' · '+esc(kad(x.sorumlu_id)):''}${x.durum==='iptal'||x.durum==='red'?' <span class="etiket">'+(x.durum==='red'?'reddedildi':'iptal')+'</span>':''}<small>${trTS(x.tarih||x.olusturma)}</small></div></div>`).join('')||'<p class="mut">Henüz hareket yok.</p>'}
      <button class="sm" style="width:100%;margin-top:10px" onclick="hareketlerAc('hep')">Tüm hareketler (${M.hareket.length})</button></section>
    </aside>
   </div>
   <p class="mut" style="text-align:center;font-size:13px">Son güncelleme ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · 30 saniyede bir yenilenir</p>`;
 }
+// T anına kadar onaylı hareketlerden toplam satılan (kt_hesap ile aynı kural: satılan = alınan − elde)
+function satAt(T){const H=M.hareket.filter(x=>x.durum==='onayli'&&new Date(x.olusturma).getTime()<=T).sort((a,b)=>new Date(a.olusturma)-new Date(b.olusturma)||a.id-b.id);
+  const st={},o=id=>st[id]??={al:{},el:{}},ek=(m,k,v)=>m[k]=(m[k]||0)+v;
+  for(const x of H){const a=x.adet||{};
+    if(x.tur==='sayim'){const s=o(x.sorumlu_id);for(const k of KAT)s.el[k.id]=+a[k.id]||0}
+    else if(['teslim','iade','aktarim','fire'].includes(x.tur))for(const k of KAT){const n=+a[k.id]||0;if(!n)continue;
+      const uyg=(id,sg)=>{const s=o(id);if(!(x.tur==='fire'&&x.fire_odeyen==='sorumlu'))ek(s.al,k.id,sg*n);ek(s.el,k.id,sg*n)};
+      if(x.tur==='teslim')uyg(x.sorumlu_id,1);else if(x.tur==='aktarim'){uyg(x.sorumlu_id,-1);uyg(x.hedef_id,1)}else uyg(x.sorumlu_id,-1)}}
+  let n=0,tl=0;for(const s of Object.values(st))for(const k of KAT){const d=(s.al[k.id]||0)-(s.el[k.id]||0);n+=d;tl+=d*(+k.fiyat||0)}return{n,tl}}
+// dikkat: gözden kaçmaması gerekenler tek kutuda
+function dikkatCiz(){const L=[],ak=M.sorumlu.filter(s=>s.aktif);
+  const say7=ak.filter(s=>say(s.hesap.el)&&(s.hesap.gecen_gun===null||s.hesap.gecen_gun>7));
+  if(say7.length)L.push(`<b>${say7.length} sorumlu</b> 7 günden uzun süredir sayım yapmadı: ${say7.slice(0,3).map(s=>`<button class="lnk dk-a" onclick="detay('${s.id}')">${esc(s.ad)}</button>`).join(', ')}${say7.length>3?' …':''}`);
+  const borc=ak.filter(s=>+s.hesap.bakiye>=5000);
+  if(borc.length)L.push(`<b>${borc.length} sorumlunun</b> merkeze teslim edeceği para 5.000 ₺'yi geçti: ${borc.slice(0,3).map(s=>`<button class="lnk dk-a" onclick="detay('${s.id}')">${esc(s.ad)}</button>`).join(', ')}`);
+  const az=KAT.filter(k=>(+M.depo[k.id]||0)<50);
+  if(az.length)L.push(`Depoda azalan: ${az.map(k=>`<b>${esc(k.ad)}</b> ${+M.depo[k.id]||0}`).join(', ')}`);
+  return L.length?`<section class="dikkat"><span class="dk-b">Dikkat</span>${L.map(x=>`<div>${x}</div>`).join('')}</section>`:'';}
 const topla=f=>Object.fromEntries(KAT.map(k=>[k.id,M.sorumlu.reduce((t,s)=>t+(+s.hesap[f][k.id]||0),0)]));
 const yuzde=(a,b)=>b>0?Math.max(0,Math.min(100,Math.round(a/b*100))):0;
 // üstte dört ana rakam: satış, tahsilat (ilerleme çubuğu), sorumlulardaki para, kitapların nerede olduğu
@@ -636,13 +664,12 @@ function kpiCiz(){
   const sat=say(topla('sat')),el=say(topla('el')),dep=say(M.depo),gelen=say(M.toplam?.giris)||sat+el+dep;
   const satis=M.sorumlu.reduce((t,s)=>t+ +s.hesap.satis_tl+ +s.hesap.duzeltme_tl,0),ode=M.sorumlu.reduce((t,s)=>t+ +s.hesap.odenen,0);
   const bek=M.sorumlu.reduce((t,s)=>t+Math.max(0,+s.hesap.bakiye),0),borclu=M.sorumlu.filter(s=>+s.hesap.bakiye>0).length,o=yuzde(ode,satis);
+  const G=864e5,su=Date.now(),a0=satAt(su),a1=satAt(su-7*G),a2=satAt(su-14*G),hf=M.hafta||{n:Math.max(0,a0.n-a1.n),tl:Math.max(0,a0.tl-a1.tl),once:Math.max(0,a1.n-a2.n)};
   return `<div class="db-kpi">
    <div><span>Toplam satış</span><b>${TL(satis)}</b><small>${sat} kitap satıldı</small></div>
    <div><span>Kasaya giren</span><b class="grn">${TL(ode)}</b><div class="bar" title="Satışın %${o}'i tahsil edildi"><i style="width:${o}%"></i></div><small>satışın %${o}'i tahsil edildi</small></div>
    <div><span>Sorumlularda bekleyen para</span><b class="${bek?'red':''}">${TL(bek)}</b><small>${borclu?borclu+' kişiden alınacak':'herkes ödemiş'}</small></div>
-   <div><span>Kitapların satılan kısmı</span><b>${gelen?'%'+yuzde(sat,gelen):'—'}</b>
-    <div class="bar yigin" title="Satıldı ${sat} · sorumlularda ${el} · depoda ${dep}"><i style="width:${yuzde(sat,gelen)}%"></i><i class="b2" style="width:${yuzde(el,gelen)}%"></i></div>
-    <small><i class="nk"></i>satıldı ${sat} · <i class="nk b2"></i>sahada ${el} · <i class="nk b3"></i>depoda ${dep}</small></div></div>`;
+   <div><span>Bu hafta satılan</span><b>${hf.n} kitap</b><small>${TL(hf.tl)}${hf.once||hf.n?` · geçen hafta ${hf.once}`:''}${hf.n>hf.once?' <em class="grn">▲</em>':hf.n<hf.once?' <em class="red">▼</em>':''}</small></div></div>`;
 }
 // her kitap için tek yatay çubuk: satıldı / sorumlularda / depoda
 function kitapGrafik(){

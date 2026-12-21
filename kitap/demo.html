@@ -303,7 +303,7 @@ dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-si
 #kutla>i{position:absolute;display:block}
 .artis{position:absolute;font-size:20px;font-weight:800;color:var(--grn);background:var(--kart);padding:4px 12px;border-radius:999px;box-shadow:0 6px 20px #0003;white-space:nowrap}
 .kut-kart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;background:var(--kart);color:var(--tx);border-radius:22px;padding:24px 32px;text-align:center;box-shadow:0 20px 60px #0004;min-width:290px;z-index:1}
-.kut-ik{font-size:44px;line-height:1}.kut-kart b{display:block;font-size:20px;margin-top:10px}.kut-kart p{margin:6px 0 0;color:var(--mut);font-size:15px}.kut-kart strong{color:var(--tx)}.kut-kart span{display:block;font-size:26px;font-weight:800;color:var(--grn);margin-top:4px}
+.kut-ik{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}.kut-kart b{display:block;font-size:20px;margin-top:10px}.kut-kart p{margin:6px 0 0;color:var(--mut);font-size:15px}.kut-kart strong{color:var(--tx)}.kut-kart span{display:block;font-size:26px;font-weight:800;color:var(--grn);margin-top:4px}
 </style>
 </head>
 <body>
@@ -575,7 +575,7 @@ function satisKutla(k,adet){
 }
 function gunKutla(n,tl){
   const W=innerWidth;for(let i=0;i<3;i++)setTimeout(()=>konfeti(W*(.2+.3*i),innerHeight*.35,40,Math.min(W*.35,220),1500),i*120);
-  const k=kutKatman(),c=document.createElement('div');c.className='kut-kart';c.innerHTML=`<div class="kut-ik">🎉</div><b>Tebrikler ${esc(hitap(S.ben.ad,S.ben.cins))}!</b><p>Bugün <strong>${n} kitap</strong> sattınız<br><span>${TL(tl)}</span></p>`;k.append(c);
+  const k=kutKatman(),c=document.createElement('div');c.className='kut-kart';c.innerHTML=`<div class="kut-ik"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b>Tebrikler ${esc(hitap(S.ben.ad,S.ben.cins))}!</b><p>Bugün <strong>${n} kitap</strong> sattınız<br><span>${TL(tl)}</span></p>`;k.append(c);
   c.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.85)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'});
   const kapat=()=>{c.onclick=null;c.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>c.remove()};c.onclick=kapat;setTimeout(kapat,3200);
   try{navigator.vibrate?.([20,40,20])}catch{}

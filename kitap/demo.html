@@ -297,6 +297,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .secim.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:260px;overflow:auto}
 /* onay penceresi */
 dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-size:18px}dialog.onay p{color:var(--mut);margin:8px 0 16px;font-size:15px}
+
+/* kutlama */
+#kutla{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#kutla>i{position:absolute;display:block}
+.artis{position:absolute;font-size:20px;font-weight:800;color:var(--grn);background:var(--kart);padding:4px 12px;border-radius:999px;box-shadow:0 6px 20px #0003;white-space:nowrap}
+.kut-kart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;background:var(--kart);color:var(--tx);border-radius:22px;padding:24px 32px;text-align:center;box-shadow:0 20px 60px #0004;min-width:290px;z-index:1}
+.kut-ik{font-size:44px;line-height:1}.kut-kart b{display:block;font-size:20px;margin-top:10px}.kut-kart p{margin:6px 0 0;color:var(--mut);font-size:15px}.kut-kart strong{color:var(--tx)}.kut-kart span{display:block;font-size:26px;font-weight:800;color:var(--grn);margin-top:4px}
 </style>
 </head>
 <body>
@@ -526,9 +533,10 @@ async function satisOto(){}
 function art(k,d){const c=sayacOku(),kalan=S.hesap.el[k]-c[k];
   if(d>0&&kalan<=0)return;c[k]=Math.max(0,c[k]+d);sayacYaz(c);
   if(d>0)try{navigator.vibrate?.(8)}catch{}
-  ciz();$('n_'+k)?.animate?.([{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'})}
+  ciz();$('n_'+k)?.animate?.([{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:180,easing:'cubic-bezier(.23,1,.32,1)'});if(d>0)satisKutla(k,say(c))}
 async function satisKaydet(){const d=$('sk');if(!d||d.disabled)return;d.disabled=true;
-  try{await satisGonder();bekleyenCiz=false;ciz();bildir('Gün kapatıldı, satışlarınız kaydedildi')}
+  const c0=sayacOku(),n0=say(c0),tl0=KAT.reduce((t,k)=>t+c0[k.id]*k.fiyat,0);
+  try{await satisGonder();bekleyenCiz=false;ciz();gunKutla(n0,tl0)}
   catch(e){bildir('Kaydedilemedi, sayılar telefonda duruyor: '+hataMetni(e),1);d.disabled=false}
 }
 function sayim(){const el=S.hesap.el;
@@ -549,6 +557,29 @@ function isteKaydet(t){const a=oku();if(!say(a))return $('er').textContent='En a
   gonder(async()=>{await sYenile('kt_sorumlu_bildir',{p_tur:t,p_adet:a,p_hedef:t==='aktarim'?$('hd').value:null,p_aciklama:$('nt')?.value.trim()||null});bildir('Merkeze gönderildi')})}
 async function geriCek(id){try{await sYenile('kt_sorumlu_geri_cek',{p_id:id});ciz()}catch(e){bildir(hataMetni(e),1)}}
 
+// ================= KUTLAMA =================
+// her satışta karttan "+120 ₺" yükselir ve küçük konfeti saçılır; gün kapanınca büyük kutlama
+const azHareket=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RENK=['#05b3ce','#079455','#f5a524','#e8467c','#7a5af8','#0b7285'];
+function kutKatman(){let k=$('kutla');if(!k){k=document.createElement('div');k.id='kutla';document.body.append(k)}return k}
+function konfeti(x,y,n,yay,sure){const k=kutKatman();if(azHareket())return;
+  for(let i=0;i<n;i++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,r=yay*(.4+Math.random()*.6),dx=Math.cos(a)*r,dy=Math.sin(a)*r-yay*.5;
+    e.style.cssText=`left:${x}px;top:${y}px;background:${RENK[i%RENK.length]};width:${5+Math.random()*5}px;height:${8+Math.random()*6}px;border-radius:${Math.random()<.4?'50%':'2px'}`;k.append(e);
+    e.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) rotate(${Math.random()*540-270}deg)`,opacity:1,offset:.55},{transform:`translate(calc(-50% + ${dx*1.15}px),calc(-50% + ${dy+yay*.9}px)) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:sure*(.8+Math.random()*.4),easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>e.remove()}}
+function satisKutla(k,adet){
+  const kart=$('n_'+k)?.closest('.tb'),r=kart?.getBoundingClientRect();if(!r)return;const x=r.left+r.width/2,y=r.top+r.height*.4;
+  const f=KAT.find(z=>z.id===k)?.fiyat||0,e=document.createElement('b');e.className='artis';e.textContent='+'+TL(f);e.style.cssText=`left:${x}px;top:${y}px`;kutKatman().append(e);
+  e.animate([{transform:'translate(-50%,0) scale(.7)',opacity:0},{transform:'translate(-50%,-26px) scale(1.08)',opacity:1,offset:.3},{transform:'translate(-50%,-64px) scale(1)',opacity:0}],{duration:azHareket()?600:950,easing:'cubic-bezier(.23,1,.32,1)'}).onfinish=()=>e.remove();
+  konfeti(x,y,14,70,750);
+  if([5,10,20,30,50,75,100].includes(adet))setTimeout(()=>bildir(`Tebrikler ${hitap(S.ben.ad,S.ben.cins)}! Bugün ${adet} kitap sattınız.`),250);
+}
+function gunKutla(n,tl){
+  const W=innerWidth;for(let i=0;i<3;i++)setTimeout(()=>konfeti(W*(.2+.3*i),innerHeight*.35,40,Math.min(W*.35,220),1500),i*120);
+  const k=kutKatman(),c=document.createElement('div');c.className='kut-kart';c.innerHTML=`<div class="kut-ik">🎉</div><b>Tebrikler ${esc(hitap(S.ben.ad,S.ben.cins))}!</b><p>Bugün <strong>${n} kitap</strong> sattınız<br><span>${TL(tl)}</span></p>`;k.append(c);
+  c.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.85)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'});
+  const kapat=()=>{c.onclick=null;c.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'}).onfinish=()=>c.remove()};c.onclick=kapat;setTimeout(kapat,3200);
+  try{navigator.vibrate?.([20,40,20])}catch{}
+}
 // ================= TANITIM TURU =================
 // ilk girişte ekranın ilgili yerini vurgulayıp kısa kutularla anlatır; üstteki ? ile tekrar açılır
 const TUR={

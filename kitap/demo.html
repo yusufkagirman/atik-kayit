@@ -272,6 +272,17 @@ details.gd>summary{border-top:1px solid var(--ln);margin-top:12px}
 .lay{width:1px;height:24px;background:var(--ln2);display:block}
 .atik{height:37px;width:auto;display:block}[data-tema=koyu] .atik{filter:brightness(1.6) saturate(1.1)}
 .giris .logolar{gap:18px}.giris .logolar .logo{width:150px;height:79px}.giris .atik{height:79px}.giris .lay{height:56px}
+
+@media(max-width:439px){.top>.row:first-child>.mut{display:none}}
+/* tanıtım turu */
+#tur{position:fixed;inset:0;z-index:30}
+.tur-sp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 2px var(--acc);transition:all 280ms var(--ease-out);pointer-events:none}
+#tur.orta{background:rgba(0,0,0,.55)}#tur.orta .tur-sp{display:none}
+.tur-k{position:fixed;background:var(--kart);color:var(--tx);border-radius:16px;padding:16px 16px 12px;box-shadow:0 12px 40px #0005;transition:top 280ms var(--ease-out),left 280ms var(--ease-out)}
+.tur-k b{display:block;font-size:17px}.tur-k p{margin:6px 0 12px;font-size:15px;color:var(--mut);line-height:1.45}
+.tur-n{font-size:12px;font-weight:600;color:var(--acc);margin-bottom:4px}
+.tur-d{display:flex;align-items:center;gap:6px}.tur-d .sm{min-height:36px;padding:4px 14px;font-size:14px}.tur-d .lnk{padding:8px 0;font-size:14px}
+@media(prefers-reduced-motion:reduce){.tur-sp,.tur-k{transition:none}}
 </style>
 </head>
 <body>
@@ -375,7 +386,7 @@ function cikis(ciz_=true){tok=yenile=null;sessionStorage.removeItem('ktTok');loc
 function temaDegis(){const t=document.documentElement.dataset.tema==='koyu'?'acik':'koyu';
   document.documentElement.dataset.tema=t;localStorage.setItem('ufkaTema',t);ciz()}
 const temaBtn=()=>`<button class="ikon" onclick="temaDegis()" aria-label="Tema">${document.documentElement.dataset.tema==='koyu'?'☀':'☾'}</button>`;
-const ust=(etiket='',sag='<a class="ikon" href="#">Ekranlar</a>')=>`<div class="top"><div class="row" style="gap:10px"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span><span class="mut">${etiket}</span></div><div class="row" style="gap:8px">${temaBtn()}${sag}</div></div>`;
+const ust=(etiket='',sag='<a class="ikon" href="#">Ekranlar</a>')=>`<div class="top"><div class="row" style="gap:10px"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span><span class="mut">${etiket}</span></div><div class="row" style="gap:8px">${/^#(s|m)\/|^#merkez$/.test(location.hash)?'<button class="ikon" onclick="turYeniden()" aria-label="Nasıl kullanılır" title="Nasıl kullanılır">?</button>':''}${temaBtn()}${sag}</div></div>`;
 const kitaplar=(sayi,renk=()=>'')=>`<div class="kitaplar">${KAT.map(k=>`<div class="kitap"><img src="${img(k)}" alt="${esc(k.kitap)}" onerror="this.style.visibility='hidden'"><b class="${renk(k)}">${sayi?.[k.id]??0}</b><span>${esc(k.ad)}</span></div>`).join('')}</div>`;
 const kSatir=(k,alt,sag)=>`<div class="k"><img src="${img(k)}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(k.ad)}</b><small>${alt}</small></div>${sag}</div>`;
 const step=(id,v)=>`<div class="step"><button onclick="ad('${id}',-1)">−</button><input id="${id}" type="number" inputmode="numeric" min="0" value="${v}"><button onclick="ad('${id}',1)">+</button></div>`;
@@ -432,9 +443,9 @@ async function ciz(){
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#fafafa';
   if(dlg.open){bekleyenCiz=true;return}
   app.className='';
-  if(r.startsWith('s/'))return sorumluCiz(r.slice(2));
-  if(r.startsWith('m/')){if(YT!==r.slice(2)){YT=r.slice(2);M=null}return merkezCiz()}
-  if(r==='merkez'){if(YT){YT=null;M=null}return merkezCiz()}
+  if(r.startsWith('s/')){await sorumluCiz(r.slice(2));return turKontrol()}
+  if(r.startsWith('m/')){if(YT!==r.slice(2)){YT=r.slice(2);M=null}await merkezCiz();return turKontrol()}
+  if(r==='merkez'){if(YT){YT=null;M=null}await merkezCiz();return turKontrol()}
   app.innerHTML=`<div class="row" style="justify-content:flex-end;height:48px">${temaBtn()}</div>
   <div class="giris"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span>
   <p class="mut">Kitap takip · tanıtım<br>Örnek verilerle çalışır, hiçbir şey kaydedilmez. Hangi ekrana bakacaksın?</p></div>
@@ -514,6 +525,52 @@ function isteKaydet(t){const a=oku();if(!say(a))return $('er').textContent='En a
   gonder(async()=>{await sYenile('kt_sorumlu_bildir',{p_tur:t,p_adet:a,p_hedef:t==='aktarim'?$('hd').value:null,p_aciklama:$('nt')?.value.trim()||null});bildir('Merkeze gönderildi')})}
 async function geriCek(id){try{await sYenile('kt_sorumlu_geri_cek',{p_id:id});ciz()}catch(e){bildir(hataMetni(e),1)}}
 
+// ================= TANITIM TURU =================
+// ilk girişte ekranın ilgili yerini vurgulayıp kısa kutularla anlatır; üstteki ? ile tekrar açılır
+const TUR={
+ sor:[[null,'Hoş geldin 👋','Kitap satışını buradan takip edeceksin. 30 saniyede gösterelim.'],
+  ['.hd-r','Hesabın','Merkeze ödeyeceğin tutar burada. Ödeme yapınca merkez kaydeder, tutar düşer.'],
+  ['.tiles','Sattıkça bas','Bir kitap sattığında o kitabın kartına bir kez bas. Yanlış bastıysan kartın köşesindeki geri okla düzelt.'],
+  ['.bos','Önce kitap iste','Elinde kitap yok. “Kitap iste” ile merkezden iste, merkez verince burada görünür.'],
+  ['.altbar','Günü kapat','Gün sonunda buraya bas. O günkü satışların merkeze geçer.'],
+  ['details.dd','Diğer işler','Kitap istemek, iade, kayıp bildirmek ve elinde kalanı saymak buradan.'],
+  ['details.gd','Geçmiş','Yaptığın her şey ve merkezin onayları burada listelenir.'],
+  [null,'Hazırsın','Bu turu tekrar görmek istersen üstteki ? düğmesine bas.']],
+ mer:[[null,'Merkez paneline hoş geldin','Satışları, parayı ve sorumluları tek ekrandan yöneteceksin. Kısaca gösterelim.'],
+  ['.db-kpi','Ana rakamlar','Toplam satış, kasaya giren para, sorumlularda bekleyen para ve kitapların ne kadarının satıldığı.'],
+  ['.is-kart','Bekleyen işler','Sorumlu kitap isteyince ya da iade getirince buraya düşer. Verdiysen “Verdim”, aldıysan “Aldım” de.'],
+  ['.db-tab','Sorumlular','Bir kişiye bas: hesabı açılır. Ödeme al, kitap ver, linkini WhatsApp’tan gönder.'],
+  ['.db-eylem','Kitap geldi · Sorumlu','Yayınevinden kitap gelince “Kitap geldi”. Yeni kişi eklemek için “+ Sorumlu”.'],
+  ['.db-yan .sm[onclick^="hareketlerAc"]','Tüm hareketler','Her kayıt burada. Yanlış girilen bir kaydı buradan iptal edebilirsin.'],
+  [null,'Hazırsın','Bu turu tekrar görmek istersen üstteki ? düğmesine bas.']]};
+let turA=null;
+const turAnahtar=r=>'ktTur:'+r;
+const turRol=()=>location.hash.startsWith('#s/')?'sor':(location.hash==='#merkez'||location.hash.startsWith('#m/'))?'mer':null;
+function turKontrol(){const r=turRol();if(turA)return setTimeout(turYer,50);if(!r||!$('app').querySelector(r==='sor'?'.hd':'.db-kpi'))return;try{if(localStorage.getItem(turAnahtar(r)))return}catch{}setTimeout(()=>turBasla(r),400)}
+function turYeniden(){const r=turRol();if(r)turBasla(r)}
+const gorunur=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+function turBasla(r){if(dlg.open)return;const ad=TUR[r].filter(([s])=>!s||gorunur([...document.querySelectorAll(s)].find(gorunur)));turA={r,ad,i:0};turCiz()}
+function turBitir(){if(!turA)return;try{localStorage.setItem(turAnahtar(turA.r),'1')}catch{}turA=null;$('tur')?.remove();removeEventListener('resize',turYer)}
+function turGit(d){turA.i+=d;if(turA.i>=turA.ad.length||turA.i<0)return turBitir();turCiz()}
+function turCiz(){
+  let o=$('tur');if(!o){o=document.createElement('div');o.id='tur';o.innerHTML='<div class="tur-sp"></div><div class="tur-k" role="dialog" aria-live="polite"></div>';document.body.append(o);addEventListener('resize',turYer)}
+  const [s,b,m]=turA.ad[turA.i],n=turA.ad.length,son=turA.i===n-1;
+  o.querySelector('.tur-k').innerHTML=`<div class="tur-n">${turA.i+1} / ${n}</div><b>${b}</b><p>${m}</p><div class="tur-d">${son?'':'<button class="lnk" onclick="turBitir()">Geç</button>'}<span style="flex:1"></span>${turA.i?'<button class="sm" onclick="turGit(-1)">Geri</button>':''}<button class="sm p" onclick="turGit(1)">${son?'Başla':'İleri'}</button></div>`;
+  const e=s&&[...document.querySelectorAll(s)].find(gorunur);
+  if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(turYer,350)}turYer();
+  o.querySelector('.tur-k .p').focus({preventScroll:true});
+}
+function turYer(){
+  if(!turA)return;const o=$('tur'),sp=o.querySelector('.tur-sp'),k=o.querySelector('.tur-k'),[s]=turA.ad[turA.i];
+  const e=s&&[...document.querySelectorAll(s)].find(gorunur),W=innerWidth,H=innerHeight,kw=Math.min(340,W-24);k.style.width=kw+'px';
+  if(!e){o.classList.add('orta');sp.style.cssText='';k.style.left=(W-kw)/2+'px';k.style.top=Math.max(12,(H-k.offsetHeight)/2)+'px';return}
+  o.classList.remove('orta');const r=e.getBoundingClientRect(),p=8,t=Math.max(4,r.top-p),bt=Math.min(H-4,r.bottom+p);
+  sp.style.cssText=`left:${r.left-p}px;top:${t}px;width:${r.width+p*2}px;height:${bt-t}px`;
+  const kh=k.offsetHeight,alt=H-bt>kh+16;k.style.left=Math.min(W-kw-12,Math.max(12,r.left+r.width/2-kw/2))+'px';
+  k.style.top=(alt?bt+12:t-kh-12>12?t-kh-12:Math.max(12,H-kh-12))+'px';
+}
+addEventListener('hashchange',()=>{if(turA){turA=null;$('tur')?.remove()}});
+addEventListener('keydown',e=>{if(!turA)return;if(e.key==='Escape')turBitir();else if(e.key==='ArrowRight')turGit(1);else if(e.key==='ArrowLeft')turGit(-1)});
 // ================= MERKEZ =================
 let M=null,acikKisi=null;
 const kisi=id=>M.sorumlu.find(x=>x.id===id);

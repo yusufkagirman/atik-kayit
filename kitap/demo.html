@@ -254,7 +254,7 @@ main.sor .note{margin-top:20px}
 
 /* geçmiş listesi */
 .gg-b{position:sticky;top:-20px;z-index:1;background:var(--kart);font-size:12px;font-weight:600;color:var(--mut);padding:12px 0 6px;text-transform:uppercase;letter-spacing:.05em}
-.gs{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
+.gs{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln);font-size:14px}
 .gs-ik{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;line-height:0;background:var(--sec);color:var(--acc)}
 .gs-ik.p{background:color-mix(in srgb,var(--grn) 14%,transparent);color:var(--grn)}.gs-ik.u{background:color-mix(in srgb,var(--amb) 14%,transparent);color:var(--amb)}
 .gs-o{min-width:0}.gs-1{line-height:1.3}.gs-1 .pill{font-size:11px;padding:1px 7px;margin-left:2px}
@@ -304,6 +304,7 @@ dialog.onay{max-width:380px;border-radius:18px;margin:auto}dialog.onay b{font-si
 .artis{position:absolute;font-size:20px;font-weight:800;color:var(--grn);background:var(--kart);padding:4px 12px;border-radius:999px;box-shadow:0 6px 20px #0003;white-space:nowrap}
 .kut-kart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;background:var(--kart);color:var(--tx);border-radius:22px;padding:24px 32px;text-align:center;box-shadow:0 20px 60px #0004;min-width:290px;z-index:1}
 .kut-ik{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}.kut-kart b{display:block;font-size:20px;margin-top:10px}.kut-kart p{margin:6px 0 0;color:var(--mut);font-size:15px}.kut-kart strong{color:var(--tx)}.kut-kart span{display:block;font-size:26px;font-weight:800;color:var(--grn);margin-top:4px}
+.gs-n{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle;position:relative;top:-1px}.gs-n.n-p{background:var(--grn)}.gs-n.n-u{background:var(--amb)}.gs small{padding-left:16px}.gs .gs-ip{padding-left:0}
 </style>
 </head>
 <body>
@@ -455,7 +456,7 @@ function gecmisSatir(x,kimde,iptalFn){
   const alt=[para?(x.yontem?YON[x.yontem]:''):yaz(x.adet),x.tur==='fire'&&x.fire_odeyen?(x.fire_odeyen==='dernek'?'dernek karşıladı':'sorumlu öder'):'',x.aciklama?'“'+esc(x.aciklama)+'”':'',x.iptal_neden?'neden: '+esc(x.iptal_neden):''].filter(Boolean).join(' · ');
   const et=x.durum==='bekliyor'?'<span class="pill">bekliyor</span>':x.durum==='red'?'<span class="pill sil">reddedildi</span>':x.durum==='iptal'?'<span class="pill sil">iptal</span>':'';
   const ipt=iptalFn&&['onayli','bekliyor'].includes(x.durum)&&!(x.tur==='siparis'&&x.durum==='onayli')?`<button class="lnk gs-ip" onclick="${iptalFn}(${x.id})">iptal et</button>`:'';
-  return `<div class="gs ${kapali?'kapali':''}"><span class="gs-ik ${ts}">${ik}</span><div class="gs-o"><div class="gs-1"><b>${AD[x.tur]}</b>${kimde?`<span class="mut"> · ${esc(kimde)}</span>`:''} ${et}</div>${alt?`<small>${alt}</small>`:''}</div>
+  return `<div class="gs ${kapali?'kapali':''}"><div class="gs-o"><div class="gs-1"><i class="gs-n n-${ts}"></i><b>${AD[x.tur]}</b>${kimde?`<span class="mut"> · ${esc(kimde)}</span>`:''} ${et}</div>${alt?`<small>${alt}</small>`:''}</div>
    <div class="gs-s">${mik}<small>${new Date(x.tarih||x.olusturma).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small>${ipt}</div></div>`;
 }
 // merkez: tüm hareketler penceresi, filtreli

@@ -609,7 +609,7 @@ async function merkezCiz(){
   const ss=M.sorumlu.filter(s=>s.aktif||say(s.hesap.el)||+s.hesap.bakiye).sort((a,b)=>(b.aktif-a.aktif)||(b.hesap.bakiye-a.hesap.bakiye));
   app.className='genis';
   app.innerHTML=`${ust('Merkez',(YT?'':`<button class="ikon" onclick="cikis()">Çıkış</button>`))}
-  <div class="db-ust"><div><h1 class="db-h1">Satış paneli</h1><span class="mut">${esc(M.sezon.ad)} sezonu · ${ss.filter(s=>s.aktif).length} sorumlu</span></div>
+  <div class="db-ust"><div><h1 class="db-h1">Yönetim Paneli</h1><span class="mut">Ufka Yolculuk Kitap Takip Sistemi · ${ss.filter(s=>s.aktif).length} aktif sorumlu</span></div>
    <div class="db-eylem"><button class="sm p" onclick="girisForm()">+ Kitap geldi</button><button class="sm" onclick="kisiForm()">+ Sorumlu</button><button class="sm" onclick="ayarlarForm()">Ayarlar</button></div></div>
   ${kpiCiz()}
   <div class="db">

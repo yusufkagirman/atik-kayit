@@ -105,17 +105,18 @@ Katılacak kişi sayısı | sayi | *</textarea>
  </div>
 </div>
 <script src="config.js?v=3"></script>
+<script src="oturum.js?v=1"></script>
 <script src="ortak.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const {esc} = FormUI;
 let tok = sessionStorage.getItem('tok'), etks = [], kayitlar = [], sayilar = {};
 const H = () => ({apikey: CFG.ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json'});
-const api = (yol, o = {}) => fetch(CFG.URL + '/rest/v1/' + yol, {...o, headers: {...H(), ...(o.headers || {})}}).then(async r => {
+const api = async (yol, o = {}) => { tok = await Oturum.taze(); return fetch(CFG.URL + '/rest/v1/' + yol, {...o, headers: {...H(), ...(o.headers || {})}}).then(async r => {
   if (r.status === 401) { cikis(); throw new Error('oturum'); }
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || r.status);
   return r.status === 204 ? null : r.json().catch(() => null);
-});
+}); };
 const durum = (m, hata) => { $('durum').textContent = m; $('durum').style.color = hata ? 'var(--hata)' : 'var(--g700)'; };
 const dizin = location.href.replace(/yonetim\.html.*$/, '');
 const veriliAlan = e => e.alanlar.filter(a => !FormUI.GOSTERIM.includes(a.tur));
@@ -131,13 +132,13 @@ $('gb').onclick = async () => {
     const r = await fetch(CFG.URL + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: CFG.ANON, 'Content-Type': 'application/json'}, body: JSON.stringify({email: $('em').value.trim().toLowerCase(), password: $('pw').value})});
     const j = await r.json();
     if (!j.access_token) hata(j.error_code === 'invalid_credentials' ? 'E-posta ya da parola hatalı. "Göster" ile parolayı kontrol edin.' : 'Giriş yapılamadı: ' + (j.msg || r.status));
-    else { tok = j.access_token; sessionStorage.setItem('tok', tok); await ac(); }
+    else { tok = Oturum.yaz(j); await ac(); }
   } catch (e) { hata('Bağlantı ya da yükleme hatası: ' + e.message); $('giris').hidden = false; $('panel').hidden = true; }
   $('gb').disabled = false; $('gb').textContent = 'Giriş';
 };
 $('pw').oninput = () => $('say2').textContent = 'Parola: ' + $('pw').value.length + ' karakter yazıldı';
 $('pw').onkeydown = e => { if (e.key === 'Enter') $('gb').click(); };
-function cikis() { sessionStorage.removeItem('tok'); tok = null; $('panel').hidden = true; $('giris').hidden = false; }
+function cikis() { Oturum.sil(); tok = null; $('panel').hidden = true; $('giris').hidden = false; }
 $('cik').onclick = cikis;
 
 /* ---------- sekmeler ---------- */
@@ -190,8 +191,8 @@ async function sec() {
   durum('Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR'));
 }
 function ciz() {
-  const e = sc(), q = $('ara').value.toLowerCase(), al = veriliAlan(e);
-  const f = kayitlar.filter(k => !q || JSON.stringify(k.veri).toLowerCase().includes(q));
+  const e = sc(), q = $('ara').value.trim().toLocaleLowerCase('tr'), al = veriliAlan(e);
+  const f = kayitlar.filter(k => !q || Object.values(k.veri).join(' ').toLocaleLowerCase('tr').includes(q));
   $('say').textContent = f.length + ' kayıt' + (e.kontenjan ? ` / kontenjan ${e.kontenjan}` : '') + (e.kontenjan && kayitlar.length >= e.kontenjan ? ' (DOLU)' : '');
   const uyeSutun = !!tcAlani(e);
   $('tb').innerHTML = `<tr><th>#</th>${al.map(a => `<th>${esc(a.etiket)}</th>`).join('')}${uyeSutun ? '<th>Kulüp</th>' : ''}<th>Zaman</th><th></th></tr>` +
@@ -413,6 +414,7 @@ $('dosya').onchange = async () => {
     const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .85));
     const ad = Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg';
+    tok = await Oturum.taze();
     const r = await fetch(CFG.URL + '/storage/v1/object/form-medya/' + ad, {method: 'POST', headers: {apikey: CFG.ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'image/jpeg'}, body: blob});
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || r.status);
     const url = CFG.URL + '/storage/v1/object/public/form-medya/' + ad;

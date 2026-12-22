@@ -17,6 +17,7 @@
 <link rel="preload" href="fontlar/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stil.css?v=10">
 <script src="config.js?v=1"></script>
+<script src="../oturum.js?v=1"></script>
 <script src="onay.js?v=1"></script>
 <script src="ortak.js?v=1"></script>
 <script src="form.js?v=1" defer></script>
@@ -207,11 +208,11 @@ let tok = sessionStorage.getItem('tok'), ekipler = [], uyeler = [], raporlar = [
 
 function bildir(m, hata) { const b = $('bildirim'); b.textContent = m; b.className = 'bildirim' + (hata ? ' hata' : ''); b.hidden = false; clearTimeout(b._t); b._t = setTimeout(() => b.hidden = true, hata ? Math.max(6500, String(m).length * 60) : 3000); b.onclick = () => b.hidden = true; }
 const H = () => ({apikey: CFG.ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json'});
-const api = (yol, o = {}) => fetch(CFG.URL + '/rest/v1/' + yol, {cache: 'no-store', ...o, headers: {...H(), ...(o.headers || {})}}).then(async r => {
+const api = async (yol, o = {}) => { tok = await Oturum.taze(); return fetch(CFG.URL + '/rest/v1/' + yol, {cache: 'no-store', ...o, headers: {...H(), ...(o.headers || {})}}).then(async r => {
   if (r.status === 401) { cikis(); throw new Error('Oturum süresi doldu, tekrar giriş yap.'); }
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || r.status);
   return r.status === 204 ? null : r.json().catch(() => null);
-});
+}); };
 
 /* ---------- giriş ---------- */
 $('gb').onclick = async () => {
@@ -223,12 +224,12 @@ $('gb').onclick = async () => {
     const r = await fetch(CFG.URL + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: CFG.ANON, 'Content-Type': 'application/json'}, body: JSON.stringify({email: $('em').value.trim().toLowerCase(), password: $('pw').value})});
     const j = await r.json();
     if (!j.access_token) hata(j.error_code === 'invalid_credentials' ? 'E-posta ya da parola hatalı.' : 'Giriş yapılamadı: ' + (j.msg || r.status));
-    else { tok = j.access_token; sessionStorage.setItem('tok', tok); await ac(); }
+    else { tok = Oturum.yaz(j); await ac(); }
   } catch (e) { hata(e.message); }
   $('gb').disabled = false;
 };
 $('pw').onkeydown = e => { if (e.key === 'Enter') $('gb').click(); };
-function cikis() { sessionStorage.removeItem('tok'); tok = null; $('panel').hidden = true; $('cik').hidden = true; $('giris').hidden = false; }
+function cikis() { Oturum.sil(); tok = null; $('panel').hidden = true; $('cik').hidden = true; $('giris').hidden = false; }
 $('cik').onclick = cikis;
 
 async function veriCek() {
@@ -372,6 +373,7 @@ function tepkiOzet(rid) {
 // Özel kovadaki dosyalar için 1 saatlik imzalı adresler: {yol: url}
 async function imzali(yollar) {
   if (!yollar.length) return {};
+  tok = await Oturum.taze();
   const s = await fetch(CFG.URL + '/storage/v1/object/sign/rapor-medya', {method: 'POST', headers: H(), body: JSON.stringify({expiresIn: 3600, paths: yollar})}).then(x => x.json());
   return Object.fromEntries((Array.isArray(s) ? s : []).filter(x => x.signedURL).map(x => [x.path, CFG.URL + '/storage/v1' + x.signedURL]));
 }
@@ -438,7 +440,7 @@ function formSayfa(r) {
     baslik: (r.yeni ? 'Yeni rapor · ' : 'Raporu düzenle · ') + ekipAd(r.ekip_id), rapor: r.yeni ? null : r, uyeler: kadro,
     ikramlar: [...new Set(raporlar.filter(x => x.ekip_id === r.ekip_id).map(x => x.ikram).filter(Boolean))],
     varsayilanYer: raporlar.find(x => x.ekip_id === r.ekip_id && x.yer)?.yer || '',
-    jeton: () => tok, onizle: yollar => imzali(yollar),
+    izin: async () => { tok = await Oturum.taze(); }, jeton: () => tok, onizle: yollar => imzali(yollar),
     kaydet: d => formKaydet(r, kadro, d),
     vazgec: () => { formKapat(); if (!r.yeni) detay(r); },
     sil: async () => raporSil(r),
@@ -672,6 +674,7 @@ $('dyFoto').onchange = async e => {
     const m = {yol: crypto.randomUUID() + '.jpg', u: null}; dyFoto.push(m); dyFotoCiz();
     try {
       const b = await kucultFoto(f);
+      tok = await Oturum.taze();
       const r = await fetch(CFG.URL + '/storage/v1/object/duyuru-medya/' + m.yol, {method: 'POST', headers: {...H(), 'Content-Type': 'image/jpeg'}, body: b});
       if (!r.ok) throw new Error('Fotoğraf yüklenemedi');
       m.u = URL.createObjectURL(b);

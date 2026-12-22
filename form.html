@@ -87,6 +87,10 @@ async function ileri(ev) {
     if (j.code === '23505') return sonuc('Bu kişi için zaten bir kayıt var. Ek bir işlem yapmanıza gerek yok.');
     if (j.message === 'kontenjan_dolu') return mesaj('Kontenjan doldu', 'Siz doldururken kontenjan doldu. İlginiz için teşekkür ederiz.');
     if (j.message === 'sure_disi') return mesaj('Kayıt süresi dışında', 'Bu etkinliğin kayıt süresi dışındasınız.');
+    if (j.message === 'gecersiz_tc' || j.message === 'gecersiz_tel') {
+      document.getElementById('hata').innerHTML = `<div class="kutu-hata">${j.message === 'gecersiz_tc' ? 'T.C. kimlik numarası' : 'Telefon numarası'} geçerli değil. Düzeltip tekrar gönderin.</div>`;
+      btn.disabled = false; btn.textContent = 'Kaydı Gönder'; return;
+    }
     throw new Error();
   } catch (e) {
     document.getElementById('hata').innerHTML = '<div class="kutu-hata">Gönderilemedi. İnternetinizi kontrol edip tekrar deneyin.</div>';

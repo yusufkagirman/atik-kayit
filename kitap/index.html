@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#fafafa">
 <meta name="robots" content="noindex,nofollow">
 <title>Ufka Yolculuk Kitap Takip Sistemi</title>
-<script>document.documentElement.dataset.tema=localStorage.getItem('ufkaTema')||(matchMedia('(prefers-color-scheme: dark)').matches?'koyu':'acik')</script>
+<script>/* her zaman açık başlar; koyu yalnız kişi düğmeyle seçerse (ufkaTema2) */document.documentElement.dataset.tema='acik';try{if(localStorage.getItem('ufkaTema2')==='koyu')document.documentElement.dataset.tema='koyu';localStorage.removeItem('ufkaTema')}catch{}</script>
 <style>
 :root{--bg:#fafafa;--kart:#fff;--tx:#111;--on:#fff;--mut:#6e6e73;--ln:#ececec;--red:#d92d20;--grn:#079455;--amb:#b54708;--logo:#05b3ce;--perde:#0005}
 [data-tema=koyu]{--bg:#0c0c0d;--kart:#17171a;--tx:#f3f3f3;--on:#111;--mut:#8d8d93;--ln:#28282d;--red:#ff6b5e;--grn:#3ccb7f;--amb:#f5a524;--perde:#000a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{color-scheme:light}[data-tema=koyu]{color-scheme:dark}
+html{color-scheme:only light}[data-tema=koyu]{color-scheme:dark}
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
 body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-variant-numeric:tabular-nums}
 /* basış tepkisi: her basılabilir şey hafifçe küçülür; dokunma gecikmesi ve çift dokunma yakınlaştırması yok */
@@ -410,7 +410,7 @@ function cikis(ciz_=true){tok=yenile=null;sessionStorage.removeItem('ktTok');loc
 
 // ---- tema ----
 function temaDegis(){const t=document.documentElement.dataset.tema==='koyu'?'acik':'koyu';
-  document.documentElement.dataset.tema=t;localStorage.setItem('ufkaTema',t);ciz()}
+  document.documentElement.dataset.tema=t;localStorage.setItem('ufkaTema2',t);ciz()}
 const temaBtn=()=>`<button class="ikon" onclick="temaDegis()" aria-label="Tema">${document.documentElement.dataset.tema==='koyu'?'☀':'☾'}</button>`;
 const ust=(etiket='',sag='')=>`<div class="top"><div class="row" style="gap:10px"><span class="logolar"><span class="logo" role="img" aria-label="Ufka Yolculuk"></span><i class="lay"></i><img class="atik" src="gorsel/atik-logo.png" alt="ATİK"></span><span class="mut">${etiket}</span></div><div class="row" style="gap:8px">${/^#(s|m)\/|^#merkez$/.test(location.hash)?'<button class="ikon" onclick="turYeniden()" aria-label="Nasıl kullanılır" title="Nasıl kullanılır">?</button>':''}${temaBtn()}${sag}</div></div>`;
 const kitaplar=(sayi,renk=()=>'')=>`<div class="kitaplar">${KAT.map(k=>`<div class="kitap"><img src="${img(k)}" alt="${esc(k.kitap)}" onerror="this.style.visibility='hidden'"><b class="${renk(k)}">${sayi?.[k.id]??0}</b><span>${esc(k.ad)}</span></div>`).join('')}</div>`;

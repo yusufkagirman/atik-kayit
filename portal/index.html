@@ -3,31 +3,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>ATİK Portal</title>
-<link rel="stylesheet" href="../ortak.css?v=5">
 <link rel="icon" href="../logo.png">
 <style>
-[hidden]{display:none!important}
-.git{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,40,28,.05)}
-.git:hover,.git:focus-visible{border-color:var(--g600);background:var(--g50)}
-.git div{flex:1;min-width:0}
-.git b{display:block;font-size:16px}
-.git span{display:block;font-size:13px;color:var(--ink3)}
-.git i{font-style:normal;color:var(--g700);font-weight:800;font-size:20px}
-.ayak{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
-.duz{background:none;border:0;padding:8px 0;font:700 13px Manrope,system-ui,sans-serif;color:var(--ink3);cursor:pointer}
+/* ATİK ortak tasarım dili. Renkler cihazın açık/koyu ayarına uyar. */
+:root{color-scheme:light dark;--bg:#f4f4f6;--card:#fff;--ink:#1c1c1f;--mut:#66666c;--line:#e4e4e8;--fill:#ebebef;--g:#0062c4;--r:#bd2a22}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1b1b1d;--ink:#f4f4f6;--mut:#a0a0a6;--line:#313135;--fill:#2b2b2f;--g:#5aabff;--r:#ff8078}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.in{max-width:592px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
+.hd{display:flex;align-items:center;gap:12px;padding:18px 4px 16px}
+.hd img{width:auto;height:34px;flex:none}
+@media(prefers-color-scheme:dark){.hd img{background:#f4f4f6;padding:4px 7px;border-radius:10px;height:40px}}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.022em;font-weight:700;margin:0}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:0 0 14px;overflow-wrap:anywhere}
+.mut{color:var(--mut)}.err{color:var(--r);font-weight:600}
+.liste{padding:0 18px}
+.is{position:relative;display:flex;gap:14px;align-items:center;color:inherit;text-decoration:none;min-height:60px;margin:0 -10px;padding:10px}.is+.is::before{content:"";position:absolute;top:0;left:10px;right:10px;border-top:1px solid var(--line)}
+.is .ik{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--fill);color:var(--g);flex:none}.ik svg{width:19px;height:19px}
+.is .ad{flex:1}.ad b{display:block;font-weight:600}.ad span{display:block;font-size:14px;color:var(--mut)}
+.ok_{width:9px;height:16px;color:var(--mut);flex:none}
+.ayak{text-align:center}
+.duz{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:var(--g);cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}.is:focus-visible{border-radius:12px;outline-offset:-3px}
 </style></head><body>
-<main class="sayfa">
- <div class="ust"><img src="../logo.png" alt=""><b>ATİK Portal</b></div>
- <div id="mesaj" class="kutu-hata" role="alert" hidden></div>
- <p id="bekle" class="alt">Açılıyor…</p>
+<main class="in">
+ <div class="hd"><img src="../logo.png" width="74" height="34" alt=""><h1>ATİK Portal</h1></div>
+ <div id="mesaj" class="card err" role="alert" hidden></div>
+ <p id="bekle" class="card mut">Açılıyor…</p>
 
- <p id="yok" class="kart" hidden>Bu sayfa, size gönderilen özel bağlantıyla açılır. Bağlantıyı bulamıyorsanız Yusuf’tan isteyin.</p>
+ <p id="yok" class="card" hidden>Bu sayfa, size gönderilen özel bağlantıyla açılır. Bağlantıyı bulamıyorsanız Yusuf’tan isteyin.</p>
 
- <nav id="liste" aria-label="Paneller" hidden></nav>
+ <nav id="liste" class="card liste" aria-label="Paneller" hidden></nav>
 
- <div class="ayak"><span></span><button type="button" class="duz" id="cik" hidden>Bu cihazdan çıkış yap</button></div>
+ <div class="ayak"><button type="button" class="duz" id="cik" hidden>Bu cihazdan çıkış yap</button></div>
 </main>
 <script src="../config.js"></script>
 <script>
@@ -50,12 +62,30 @@ function goster(ne) {
   for (const id of ['yok', 'liste']) $(id).hidden = id !== ne;
   $('cik').hidden = ne !== 'liste';
 }
+// Satır simgesi panelin adından seçilir; tanınmayan ad genel simgeyi alır.
+const SIMGE = [
+  [/aidat/, '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12v.1M18 12v.1"/>'],
+  [/ufka/, '<path d="M2.5 19h19M6 15a6 6 0 0 1 12 0M12 3v2.5M3.5 8.5l1.8 1.5M20.5 8.5 18.7 10"/>'],
+  [/doluluk/, '<path d="M4 20h16M6.5 16v-4M12 16V5M17.5 16V9"/>'],
+  [/form|öğrenci/, '<path d="M12.5 20.5H6.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V10M8.5 8h5M8.5 12h3M14 17.5l5-5 2 2-5 5-2.5.5z"/>'],
+  [/kayıt/, '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.8 3-6 6.5-6s6.100 2.200 6.5 6M16 5a3.3 3.3 0 0 1 0 6.200M18 14.400c2 .8 3.200 2.7 3.5 5.6"/>'],
+  [/(?:)/, '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>']];
+function svg(kutu, cizim, sinif) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg viewBox="${kutu}" aria-hidden="true">${cizim}</svg>`;
+  if (sinif) t.content.firstChild.setAttribute('class', sinif);
+  return t.content.firstChild;
+}
+function simge(ad) {
+  const k = String(ad || '').toLocaleLowerCase('tr'), s = document.createElement('span');
+  s.className = 'ik'; s.append(svg('0 0 24 24', SIMGE.find(x => x[0].test(k))[1])); return s;
+}
 function diz(linkler) {
   $('liste').replaceChildren(...linkler.filter(l => String(l.url).startsWith('https://')).map(l => {
-    const a = document.createElement('a'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), o = document.createElement('i');
-    a.className = 'git'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    b.textContent = l.ad; s.textContent = l.aciklama; o.textContent = '›'; o.setAttribute('aria-hidden', 'true');
-    d.append(b, s); a.append(d, o); return a;
+    const a = document.createElement('a'), d = document.createElement('span'), b = document.createElement('b'), s = document.createElement('span');
+    a.className = 'is'; d.className = 'ad'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    b.textContent = l.ad; s.textContent = l.aciklama;
+    d.append(b, s); a.append(simge(l.ad), d, svg('0 0 9 16', '<path d="m1.5 2 6 6-6 6"/>', 'ok_')); return a;
   }));
   goster('liste');
 }

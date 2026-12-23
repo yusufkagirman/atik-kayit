@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#d3e6fb">
-<title>Atik Portal</title>
+<title>Atik Yönetim Paneli</title>
 <link rel="icon" href="../logo.png">
 <style>
 /* Atik ortak tasarım dili. Hep açık: logo kendi renginde, kutusuz dursun. */
@@ -15,7 +15,7 @@ html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .in{max-width:792px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .ust{background:linear-gradient(#d3e6fb,#e6f0fb 45%,var(--bg));padding:calc(30px + env(safe-area-inset-top,0px)) 0 20px;text-align:center}
-.ust img{display:block;width:80px;height:36px;margin:0 auto 10px}
+.ust img{display:block;width:80px;height:36px;margin:0 auto 20px}
 h1{font-size:25px;line-height:1.15;letter-spacing:-.02em;font-weight:700;margin:0;color:#0a3d7a}
 .alt{margin:4px 0 0;font-size:15px;color:#4d5f75}
 main.in{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
@@ -38,7 +38,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 @media(min-width:700px){.ust{padding:44px 0 28px}h1{font-size:28px}.alt{font-size:16px}.liste{grid-template-columns:1fr 1fr;gap:14px}.is{min-height:88px;padding:18px 20px 18px 18px}}
 </style></head><body>
-<header class="ust"><div class="in"><img src="../logo-net.png" width="80" height="36" alt="Atik"><h1>Portal</h1><p class="alt" id="bas">Açmak istediğiniz paneli seçin.</p></div></header>
+<header class="ust"><div class="in"><img src="../logo-net.png" width="80" height="36" alt="Atik"><h1>Yönetim Paneli</h1><p class="alt">Atik yönetimine özel</p></div></header>
 <main class="in">
  <div id="mesaj" class="card err" role="alert" hidden></div>
  <div id="bekle" class="liste" role="status"><span class="ses">Açılıyor…</span><div class="is bos" aria-hidden="true"><span class="ik"></span><span class="ad"><i></i><i></i></span></div><div class="is bos" aria-hidden="true"><span class="ik"></span><span class="ad"><i></i><i></i></span></div><div class="is bos" aria-hidden="true"><span class="ik"></span><span class="ad"><i></i><i></i></span></div><div class="is bos" aria-hidden="true"><span class="ik"></span><span class="ad"><i></i><i></i></span></div><div class="is bos" aria-hidden="true"><span class="ik"></span><span class="ad"><i></i><i></i></span></div><div class="is bos" aria-hidden="true"><span class="ik"></span><span class="ad"><i></i><i></i></span></div></div>
@@ -66,7 +66,7 @@ async function rpc(ad, govde) {
 
 const mesaj = t => { $('mesaj').textContent = t || ''; $('mesaj').hidden = !t; };
 function goster(ne) {
-  $('bekle').hidden = true; $('bas').hidden = ne !== 'liste';
+  $('bekle').hidden = true;
   for (const id of ['yok', 'liste']) $(id).hidden = id !== ne;
   $('cik').hidden = ne !== 'liste';
 }

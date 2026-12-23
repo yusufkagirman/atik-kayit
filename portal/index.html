@@ -23,24 +23,11 @@
  <div id="mesaj" class="kutu-hata" role="alert" hidden></div>
  <p id="bekle" class="alt">Açılıyor…</p>
 
- <form id="giris" class="kart" hidden>
-  <div class="alan"><label class="bas" for="sifre">Portal şifresi</label><input id="sifre" type="password" autocomplete="current-password" required></div>
-  <button class="btn ana">Giriş</button>
- </form>
+ <p id="yok" class="kart" hidden>Bu sayfa, size gönderilen özel bağlantıyla açılır. Bağlantıyı bulamıyorsanız Yusuf’tan isteyin.</p>
 
  <nav id="liste" aria-label="Paneller" hidden></nav>
 
- <form id="kur" class="kart" hidden>
-  <h1>Portal şifresini belirle</h1>
-  <p class="alt">Etkinlik yönetim panelindeki e-posta ve parolanla onayla.</p>
-  <div class="alan"><label class="bas" for="em">E-posta</label><input id="em" type="email" autocomplete="username" required></div>
-  <div class="alan"><label class="bas" for="pw">Parola</label><input id="pw" type="password" autocomplete="current-password" required></div>
-  <div class="alan"><label class="bas" for="yeni">Yeni portal şifresi (en az 8 karakter)</label><input id="yeni" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
-  <div class="alan"><label class="bas" for="yeni2">Yeni şifre, tekrar</label><input id="yeni2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
-  <button class="btn ana">Şifreyi kaydet</button>
- </form>
-
- <div class="ayak"><button type="button" class="duz" id="ayar">Şifre belirle / değiştir</button><button type="button" class="duz" id="cik" hidden>Çıkış yap</button></div>
+ <div class="ayak"><span></span><button type="button" class="duz" id="cik" hidden>Bu cihazdan çıkış yap</button></div>
 </main>
 <script src="../config.js"></script>
 <script>
@@ -50,21 +37,18 @@ const oku = () => { try { return localStorage.getItem(AD) || ''; } catch { retur
 const yaz = v => { try { v ? localStorage.setItem(AD, v) : localStorage.removeItem(AD); } catch {} };
 let oturum = oku();
 
-async function istek(yol, govde, belirtec) {
-  const r = await fetch(CFG.URL + yol, {method: 'POST', cache: 'no-store',
-    headers: {apikey: CFG.ANON, Authorization: 'Bearer ' + (belirtec || CFG.ANON), 'Content-Type': 'application/json'}, body: JSON.stringify(govde)});
-  const m = await r.text(), j = m ? JSON.parse(m) : null;
-  if (!r.ok) throw Object.assign(new Error(j?.message || j?.msg || 'Sunucu hatası'), {kod: j?.error_code});
-  return j;
+async function rpc(ad, govde) {
+  const r = await fetch(CFG.URL + '/rest/v1/rpc/' + ad, {method: 'POST', cache: 'no-store',
+    headers: {apikey: CFG.ANON, Authorization: 'Bearer ' + CFG.ANON, 'Content-Type': 'application/json'}, body: JSON.stringify(govde)});
+  if (!r.ok) throw new Error('Sunucu hatası');
+  const m = await r.text(); return m ? JSON.parse(m) : null;
 }
-const rpc = (ad, govde, belirtec) => istek('/rest/v1/rpc/' + ad, govde, belirtec);
 
 const mesaj = t => { $('mesaj').textContent = t || ''; $('mesaj').hidden = !t; };
 function goster(ne) {
   $('bekle').hidden = true;
-  for (const id of ['giris', 'liste', 'kur']) $(id).hidden = id !== ne;
+  for (const id of ['yok', 'liste']) $(id).hidden = id !== ne;
   $('cik').hidden = ne !== 'liste';
-  $('ayar').textContent = ne === 'kur' ? 'Geri dön' : 'Şifre belirle / değiştir';
 }
 function diz(linkler) {
   $('liste').replaceChildren(...linkler.filter(l => String(l.url).startsWith('https://')).map(l => {
@@ -75,41 +59,29 @@ function diz(linkler) {
   }));
   goster('liste');
 }
-// Gönderirken düğmeyi kilitler; bağlantı hatasını tek yerde gösterir.
-function form(id, is) {
-  $(id).onsubmit = async e => {
-    e.preventDefault(); const b = $(id).querySelector('button'); if (b.disabled) return;
-    b.disabled = true; mesaj('');
-    try { await is(); }
-    catch (x) { mesaj(x.kod === 'invalid_credentials' ? 'E-posta ya da parola hatalı.' : x instanceof TypeError ? 'İnternet bağlantısı yok gibi. Tekrar dene.' : x.message); }
-    b.disabled = false;
-  };
-}
-form('giris', async () => {
-  const j = await rpc('portal_ac', {p_sifre: $('sifre').value});
-  if (j.durum === 'tamam') { oturum = j.oturum; yaz(oturum); $('sifre').value = ''; diz(j.linkler); }
-  else mesaj(j.durum === 'yanlis' ? 'Şifre yanlış.' : j.durum === 'kilitli' ? 'Çok fazla yanlış deneme. 10 dakika sonra tekrar dene.' : 'Portal şifresi henüz belirlenmedi. Alttaki “Şifre belirle” ile belirleyin.');
-});
-form('kur', async () => {
-  if ($('yeni').value !== $('yeni2').value) return mesaj('Yeni şifreler aynı değil.');
-  const g = await istek('/auth/v1/token?grant_type=password', {email: $('em').value.trim(), password: $('pw').value});
-  await rpc('portal_sifre_belirle', {p_yeni: $('yeni').value}, g.access_token);
-  const s = $('yeni').value; $('kur').reset(); oturum = ''; yaz('');
-  const j = await rpc('portal_ac', {p_sifre: s});
-  if (j.durum === 'tamam') { oturum = j.oturum; yaz(oturum); diz(j.linkler); } else goster('giris');
-});
-$('ayar').onclick = () => { mesaj(''); if (!$('kur').hidden) return ac(); goster('kur'); };
-$('cik').onclick = () => { const t = oturum; oturum = ''; yaz(''); $('liste').replaceChildren(); goster('giris'); rpc('portal_cik', {p_oturum: t}).catch(() => {}); };
-
+// Özel bağlantı: #k=<anahtar>. Anahtar adreste kalır ki yer imi ve ana ekran kısayolu her zaman açsın.
+const anahtar = () => location.hash.startsWith('#k=') ? location.hash.slice(3) : '';
 async function ac() {
-  if (!oturum) return goster('giris');
+  mesaj('');
   try {
-    const j = await rpc('portal_devam', {p_oturum: oturum});
-    if (j.durum === 'tamam') return diz(j.linkler);
-    oturum = ''; yaz('');
-  } catch { mesaj('Bağlanılamadı. Sayfayı yenile.'); }
-  goster('giris');
+    if (oturum) {
+      const j = await rpc('portal_devam', {p_oturum: oturum});
+      if (j.durum === 'tamam') return diz(j.linkler);
+      oturum = ''; yaz('');
+    }
+    if (anahtar()) {
+      const j = await rpc('portal_ac', {p_sifre: anahtar()});
+      if (j.durum === 'tamam') { oturum = j.oturum; yaz(oturum); return diz(j.linkler); }
+      mesaj('Bu bağlantı artık geçerli değil. Yusuf’tan yenisini isteyin.');
+    }
+  } catch { mesaj('Bağlanılamadı. İnterneti kontrol edip sayfayı yenileyin.'); }
+  goster('yok');
 }
+$('cik').onclick = () => {
+  const t = oturum; oturum = ''; yaz(''); $('liste').replaceChildren();
+  history.replaceState(null, '', location.pathname); goster('yok'); rpc('portal_cik', {p_oturum: t}).catch(() => {});
+};
+addEventListener('hashchange', ac);
 ac();
 })();
 </script>

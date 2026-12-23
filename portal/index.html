@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>ATİK Portal</title>
+<link rel="stylesheet" href="../ortak.css?v=5">
+<link rel="icon" href="../logo.png">
+<style>
+[hidden]{display:none!important}
+.git{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,40,28,.05)}
+.git:hover,.git:focus-visible{border-color:var(--g600);background:var(--g50)}
+.git div{flex:1;min-width:0}
+.git b{display:block;font-size:16px}
+.git span{display:block;font-size:13px;color:var(--ink3)}
+.git i{font-style:normal;color:var(--g700);font-weight:800;font-size:20px}
+.ayak{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.duz{background:none;border:0;padding:8px 0;font:700 13px Manrope,system-ui,sans-serif;color:var(--ink3);cursor:pointer}
+</style></head><body>
+<main class="sayfa">
+ <div class="ust"><img src="../logo.png" alt=""><b>ATİK Portal</b></div>
+ <div id="mesaj" class="kutu-hata" role="alert" hidden></div>
+ <p id="bekle" class="alt">Açılıyor…</p>
+
+ <form id="giris" class="kart" hidden>
+  <div class="alan"><label class="bas" for="sifre">Portal şifresi</label><input id="sifre" type="password" autocomplete="current-password" required></div>
+  <button class="btn ana">Giriş</button>
+ </form>
+
+ <nav id="liste" aria-label="Paneller" hidden></nav>
+
+ <form id="kur" class="kart" hidden>
+  <h1>Portal şifresini belirle</h1>
+  <p class="alt">Etkinlik yönetim panelindeki e-posta ve parolanla onayla.</p>
+  <div class="alan"><label class="bas" for="em">E-posta</label><input id="em" type="email" autocomplete="username" required></div>
+  <div class="alan"><label class="bas" for="pw">Parola</label><input id="pw" type="password" autocomplete="current-password" required></div>
+  <div class="alan"><label class="bas" for="yeni">Yeni portal şifresi (en az 8 karakter)</label><input id="yeni" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+  <div class="alan"><label class="bas" for="yeni2">Yeni şifre, tekrar</label><input id="yeni2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+  <button class="btn ana">Şifreyi kaydet</button>
+ </form>
+
+ <div class="ayak"><button type="button" class="duz" id="ayar">Şifre belirle / değiştir</button><button type="button" class="duz" id="cik" hidden>Çıkış yap</button></div>
+</main>
+<script src="../config.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), AD = 'atik-portal';
+const oku = () => { try { return localStorage.getItem(AD) || ''; } catch { return ''; } };
+const yaz = v => { try { v ? localStorage.setItem(AD, v) : localStorage.removeItem(AD); } catch {} };
+let oturum = oku();
+
+async function istek(yol, govde, belirtec) {
+  const r = await fetch(CFG.URL + yol, {method: 'POST', cache: 'no-store',
+    headers: {apikey: CFG.ANON, Authorization: 'Bearer ' + (belirtec || CFG.ANON), 'Content-Type': 'application/json'}, body: JSON.stringify(govde)});
+  const m = await r.text(), j = m ? JSON.parse(m) : null;
+  if (!r.ok) throw Object.assign(new Error(j?.message || j?.msg || 'Sunucu hatası'), {kod: j?.error_code});
+  return j;
+}
+const rpc = (ad, govde, belirtec) => istek('/rest/v1/rpc/' + ad, govde, belirtec);
+
+const mesaj = t => { $('mesaj').textContent = t || ''; $('mesaj').hidden = !t; };
+function goster(ne) {
+  $('bekle').hidden = true;
+  for (const id of ['giris', 'liste', 'kur']) $(id).hidden = id !== ne;
+  $('cik').hidden = ne !== 'liste';
+  $('ayar').textContent = ne === 'kur' ? 'Geri dön' : 'Şifre belirle / değiştir';
+}
+function diz(linkler) {
+  $('liste').replaceChildren(...linkler.filter(l => String(l.url).startsWith('https://')).map(l => {
+    const a = document.createElement('a'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), o = document.createElement('i');
+    a.className = 'git'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    b.textContent = l.ad; s.textContent = l.aciklama; o.textContent = '›'; o.setAttribute('aria-hidden', 'true');
+    d.append(b, s); a.append(d, o); return a;
+  }));
+  goster('liste');
+}
+// Gönderirken düğmeyi kilitler; bağlantı hatasını tek yerde gösterir.
+function form(id, is) {
+  $(id).onsubmit = async e => {
+    e.preventDefault(); const b = $(id).querySelector('button'); if (b.disabled) return;
+    b.disabled = true; mesaj('');
+    try { await is(); }
+    catch (x) { mesaj(x.kod === 'invalid_credentials' ? 'E-posta ya da parola hatalı.' : x instanceof TypeError ? 'İnternet bağlantısı yok gibi. Tekrar dene.' : x.message); }
+    b.disabled = false;
+  };
+}
+form('giris', async () => {
+  const j = await rpc('portal_ac', {p_sifre: $('sifre').value});
+  if (j.durum === 'tamam') { oturum = j.oturum; yaz(oturum); $('sifre').value = ''; diz(j.linkler); }
+  else mesaj(j.durum === 'yanlis' ? 'Şifre yanlış.' : j.durum === 'kilitli' ? 'Çok fazla yanlış deneme. 10 dakika sonra tekrar dene.' : 'Portal şifresi henüz belirlenmedi. Alttaki “Şifre belirle” ile belirleyin.');
+});
+form('kur', async () => {
+  if ($('yeni').value !== $('yeni2').value) return mesaj('Yeni şifreler aynı değil.');
+  const g = await istek('/auth/v1/token?grant_type=password', {email: $('em').value.trim(), password: $('pw').value});
+  await rpc('portal_sifre_belirle', {p_yeni: $('yeni').value}, g.access_token);
+  const s = $('yeni').value; $('kur').reset(); oturum = ''; yaz('');
+  const j = await rpc('portal_ac', {p_sifre: s});
+  if (j.durum === 'tamam') { oturum = j.oturum; yaz(oturum); diz(j.linkler); } else goster('giris');
+});
+$('ayar').onclick = () => { mesaj(''); if (!$('kur').hidden) return ac(); goster('kur'); };
+$('cik').onclick = () => { const t = oturum; oturum = ''; yaz(''); $('liste').replaceChildren(); goster('giris'); rpc('portal_cik', {p_oturum: t}).catch(() => {}); };
+
+async function ac() {
+  if (!oturum) return goster('giris');
+  try {
+    const j = await rpc('portal_devam', {p_oturum: oturum});
+    if (j.durum === 'tamam') return diz(j.linkler);
+    oturum = ''; yaz('');
+  } catch { mesaj('Bağlanılamadı. Sayfayı yenile.'); }
+  goster('giris');
+}
+ac();
+})();
+</script>
+</body></html>
